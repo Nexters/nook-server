@@ -102,9 +102,9 @@ Dev에만 원본 기준 데이터와 검색용 경계를 적재하며, Live의 �
   테스트 1002개, 실패 0, 오류 0, skip 0.
   Detekt·모듈 의존 검사 통과. MySQL 컨테이너 테스트 7개 클래스는 제외했다.
 - source hash·CSV/GeoJSON 구조·Python importer syntax 및 `git diff --check` 확인.
-- API HTTP/security의 새 기능 전체 흐름과 실제 모바일 화면은 미검증. Dev API의 새 코드 배포는 미실행.
-  Live DB·환경·기능 활성화·배포는 변경하지 않았다. develop/PR push도 미실행.
-- 데이터 적재·로컬 구현 검증 완료. 이후 사용자가 1.5km를 선택해 기본값을 갱신하고 develop 반영·Dev 배포를 진행한다.
+- API HTTP/security의 새 기능 전체 흐름과 실제 모바일 화면은 미검증. Dev API 새 코드 배포와 health·설정·OpenAPI 계약 확인은 완료했다.
+  Live DB·환경·기능 활성화·배포는 변경하지 않았다. develop 병합·푸시는 완료했으며 main 대상 PR은 아직 등록하지 않았다.
+- 데이터 적재·로컬 구현 검증 완료. 사용자가 1.5km를 선택해 기본값을 갱신했고 develop 반영·Dev 배포를 완료했다.
 
 ## 수동 재검증
 
@@ -118,3 +118,19 @@ Dev SQL 검증 소스는 `verification/SavedPlaceGeographicDevVerificationTest.k
 기존 env의 DB_URL/DB_USERNAME/DB_PASSWORD를 프로세스 메모리에서 각각
 NOOK_461_DEV_URL/NOOK_461_DEV_USER/NOOK_461_DEV_PASSWORD 환경변수로 전달한다.
 테스트는 Dev 주소를 검증하고 연결 단위 임시 테이블만 수정한다. 기본 test source에 추가하지 않는다.
+
+## 1.5km Dev 배포 확인
+
+- 사용자 선택으로 기본 반경 1500m 확정. 기본값을 사용하는 실제 Dev SQL 재검증에서도
+  1km 밖·1.5km 안의 fixture가 포함됨을 확인했다.
+- develop 코드 병합 `d02a80c6`, 원격 반영 및 병합 후 컨테이너 MySQL 제외 check 통과.
+  최초 통합 check의 Gradle daemon 512MiB heap 부족은 CLI에서 heap 2GiB로 올려 재실행해 해결했다.
+  저장소 Gradle 설정은 변경하지 않았다.
+- [자동 Dev 배포](https://github.com/Nexters/nook-server/actions/runs/47306284117) 성공.
+  API·worker 모두 `dev-520-d02a80c6` 이미지이며 healthy, health HTTP 200/UP 확인.
+- 실제 Dev API 컨테이너: SPRING_PROFILES_ACTIVE=dev,
+  PLACE_SAVED_SEARCH_GEOGRAPHIC_ENABLED=true, PLACE_SAVED_SEARCH_RADIUS_METERS=1500.
+- 배포된 OpenAPI에서도 검색 endpoint 및 query/groupId/page/size/sort/latitude/longitude 계약 유지 확인.
+- 로그인 사용자로 새 검색 endpoint를 호출하는 전체 흐름·모바일 화면은 미검증.
+  실제 검색 SQL 검증과 배포/설정 확인을 구분한다.
+- main 대상 PR·Live 반영은 아직 진행하지 않았다.

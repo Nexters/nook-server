@@ -48,6 +48,7 @@ class SavedPlaceGeographicDevVerificationTest {
             val candidates = requireNotNull(geography.findPlaceIds(1,"군자"))
             assertEquals(listOf(1L,4L,5L,6L), candidates.sorted())
             assertTrue(requireNotNull(SavedPlaceGeographicSearch(named,references,1500,true).findPlaceIds(1,"군자")).contains(3L))
+            assertTrue(requireNotNull(SavedPlaceGeographicSearch(named,references,enabled=true).findPlaceIds(1,"군자")).contains(3L))
             val params = mutableMapOf<String,Any?>(
                 "userId" to 1L,"groupId" to null,"pattern" to "%군자%","sort" to "LATEST",
                 "latitude" to null,"longitude" to null,"filterByGeography" to true,
@@ -94,7 +95,7 @@ class SavedPlaceGeographicDevVerificationTest {
             params["sort"]="LATEST";params["geographicPlaceIds"]=listOf(1L,5L)
             assertEquals(listOf(1L),ids())
             Files.writeString(Path.of("/tmp/nook-461-dev-verification.txt"),
-                "PASS: MySQL 8.4 actual reference data; temporary business fixtures only; station aliases, 1km/1.5km boundary, text expansion, LATEST/OLDEST/GPS NEAREST, shared/revoked/private access, group filter, facets/count/pagination, administrative polygon, ambiguous fallback, feature disabled")
+                "PASS: MySQL 8.4 actual reference data; temporary business fixtures only; station aliases, default 1.5km, 1km/1.5km boundary, text expansion, LATEST/OLDEST/GPS NEAREST, shared/revoked/private access, group filter, facets/count/pagination, administrative polygon, ambiguous fallback, feature disabled")
         } finally {
             dataSource.destroy()
         }
