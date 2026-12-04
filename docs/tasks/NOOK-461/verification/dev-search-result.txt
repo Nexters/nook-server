@@ -1,0 +1,1 @@
+PASS: MySQL 8.4 actual reference data; temporary business fixtures only; station aliases, default 1.5km, 1km/1.5km boundary, text expansion, LATEST/OLDEST/GPS NEAREST, shared/revoked/private access, group filter, facets/count/pagination, administrative polygon, ambiguous fallback, feature disabled

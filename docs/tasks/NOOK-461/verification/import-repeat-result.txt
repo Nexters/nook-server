@@ -1,0 +1,3 @@
+target database/version ('nook', '8.4.11')
+stations already loaded with identical source records 1099
+administrative snapshot already loaded and verified 3828

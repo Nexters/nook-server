@@ -1,0 +1,183 @@
+{
+  "verified_at": "2026-12-04T19:12:44.631576+09:00",
+  "environment": "live",
+  "issue": "NOOK-461",
+  "executor": "Codex, authorized by 백도현",
+  "queries": [
+    {
+      "sql": "SELECT DATABASE() AS database_name, VERSION() AS mysql_version",
+      "columns": [
+        "database_name",
+        "mysql_version"
+      ],
+      "rows": [
+        [
+          "nook",
+          "8.4.8"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS station_rows, COUNT(DISTINCT search_name) AS station_names FROM geodata_railway_stations",
+      "columns": [
+        "station_rows",
+        "station_names"
+      ],
+      "rows": [
+        [
+          1099,
+          973
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT area_level, COUNT(*) AS area_rows,\n       SUM(JSON_EXTRACT(source_properties, '$.import_complete') = TRUE) AS complete_rows,\n       SUM(JSON_EXTRACT(source_properties, '$.snapshot_ready') = TRUE) AS ready_rows\nFROM geodata_administrative_areas GROUP BY area_level",
+      "columns": [
+        "area_level",
+        "area_rows",
+        "complete_rows",
+        "ready_rows"
+      ],
+      "rows": [
+        [
+          "sido",
+          17,
+          "17",
+          "17"
+        ],
+        [
+          "sigungu",
+          252,
+          "252",
+          "252"
+        ],
+        [
+          "dong",
+          3559,
+          "3559",
+          "3559"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS boundary_parts, MIN(ST_SRID(boundary)) AS min_srid, MAX(ST_SRID(boundary)) AS max_srid,\n       MAX(OCTET_LENGTH(boundary)) AS max_geometry_bytes FROM geodata_administrative_area_parts",
+      "columns": [
+        "boundary_parts",
+        "min_srid",
+        "max_srid",
+        "max_geometry_bytes"
+      ],
+      "rows": [
+        [
+          58365,
+          4326,
+          4326,
+          32017
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS orphan_parts FROM geodata_administrative_area_parts part\nLEFT JOIN geodata_administrative_areas area ON area.id = part.area_id WHERE area.id IS NULL",
+      "columns": [
+        "orphan_parts"
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS mismatched_part_counts FROM geodata_administrative_areas area\nWHERE (SELECT COUNT(*) FROM geodata_administrative_area_parts part WHERE part.area_id = area.id)\n      <> CAST(JSON_UNQUOTE(JSON_EXTRACT(area.source_properties, '$.part_count')) AS UNSIGNED)",
+      "columns": [
+        "mismatched_part_counts"
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS corrupted_original_boundaries FROM geodata_administrative_areas\nWHERE SHA2(boundary_wkb_gzip, 256) <> JSON_UNQUOTE(JSON_EXTRACT(source_properties, '$.boundary_gzip_sha256'))",
+      "columns": [
+        "corrupted_original_boundaries"
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS foreign_keys FROM information_schema.table_constraints\nWHERE constraint_schema = DATABASE() AND constraint_type = 'FOREIGN KEY'\n  AND table_name IN ('geodata_railway_stations', 'geodata_administrative_areas', 'geodata_administrative_area_parts')",
+      "columns": [
+        "foreign_keys"
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS gunja_line_records,AVG(latitude) AS latitude,AVG(longitude) AS longitude FROM geodata_railway_stations WHERE search_name='군자'",
+      "columns": [
+        "gunja_line_records",
+        "latitude",
+        "longitude"
+      ],
+      "rows": [
+        [
+          2,
+          "37.557126500000000000",
+          "127.079521500000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS dongdaemun_representative_point_inside FROM geodata_administrative_areas a WHERE a.name='동대문구' AND EXISTS (SELECT 1 FROM geodata_administrative_area_parts p WHERE p.area_id=a.id AND ST_Intersects(p.boundary,ST_SRID(POINT(a.longitude,a.latitude),4326)))",
+      "columns": [
+        "dongdaemun_representative_point_inside"
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_Distance_Sphere(POINT(127.0735,37.5571),POINT(127.0735,37.5679)) BETWEEN 1000 AND 1500 AS distance_fixture_1km_outside_1_5km_inside",
+      "columns": [
+        "distance_fixture_1km_outside_1_5km_inside"
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SHOW GLOBAL STATUS WHERE Variable_name IN ('Threads_connected','Threads_running','Uptime')",
+      "columns": [
+        "Variable_name",
+        "Value"
+      ],
+      "rows": [
+        [
+          "Threads_connected",
+          "8"
+        ],
+        [
+          "Threads_running",
+          "2"
+        ],
+        [
+          "Uptime",
+          "8867206"
+        ]
+      ]
+    }
+  ],
+  "verification_started_at": "2026-12-04T19:10:36.774579+09:00"
+}
