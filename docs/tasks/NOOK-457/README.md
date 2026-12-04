@@ -117,6 +117,20 @@ mini→Terra는 입력 4배·출력 2.5배다. 실제 요청 지연과 토큰 �
 - 한 번씩의 성공 사례이며 대량·긴 입력·다중 장소 및 기존 모델 대비 품질 동등성을 보장하지 않는다.
   가장 작은 후보 출력 한도 100은 이번 호출에서 59토큰 사용했다. 기존 한도와 timeout은 유지한다.
 - 표지 요청은 18.884초로 가장 느렸다. 모든 호출은 기존 provider timeout 30초 이내였다.
-- 배포 기록은 실제 Dev 반영 확인 후 갱신한다. Live는 아직 변경하지 않았다.
+
+## Dev 반영 결과 (2026-12-04 15:44 KST 확인)
+
+- develop 병합 `c382ecc1`, 원격 포함 확인 및 병합 후 컨테이너 MySQL 제외 check 통과.
+- [자동 이미지 빌드·Dev 배포](https://github.com/Nexters/nook-server/actions/runs/47282510412) 성공.
+- API `nook-api:dev-517-c382ecc1`, worker `nook-worker:dev-517-c382ecc1`로 코드 버전 일치.
+- `/opt/nook/api/.env`, `/opt/nook/dev-worker/.env`의 OPENAI_MODEL을 gpt-6-luna로 변경.
+  새 이미지로 재생성 후 실제 컨테이너 환경변수 gpt-6-luna, 각각 healthy 및 health UP 확인.
+  placeClueModel/imageTextModel override가 없어 코드의 gpt-6.1-terra 기본값 적용.
+- worker 배포 스크립트는 IMAGE를 명령 환경으로 주입하며 `.env`의 IMAGE는 갱신하지 않는다.
+  수동 재생성 시 반드시 현재 worker 이미지로 `IMAGE=<immutable-worker-image> docker compose ...`를 실행한다.
+  이번 재생성에서 IMAGE 생략으로 과거 API 이미지가 잠시 올라갔으나 즉시 명시 태그로 교정했고,
+  최종 worker 이미지·모델 설정·health를 다시 확인했다.
+- main 대상 [PR #269](https://github.com/Nexters/nook-server/pull/269), 현재 이슈 커밋·파일만 포함.
+- Live는 변경하지 않았다. 실제 게시물 저장/큐 처리 E2E와 기존 모델 대비 품질 비교는 남아 있다.
 
 Linear: https://linear.app/nooknook/issue/NOOK-457
