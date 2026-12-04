@@ -153,7 +153,7 @@ class OpenAiContentInferenceAdapter(
             "model" to model,
             "instructions" to instructions,
             "input" to input,
-            "reasoning" to mapOf("effort" to "minimal"),
+            "reasoning" to mapOf("effort" to "low"),
             "max_output_tokens" to maxOutputTokens,
             "text" to mapOf(
                 "format" to mapOf(
