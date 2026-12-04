@@ -103,7 +103,7 @@ Dev에만 원본 기준 데이터와 검색용 경계를 적재하며, Live의 �
   Detekt·모듈 의존 검사 통과. MySQL 컨테이너 테스트 7개 클래스는 제외했다.
 - source hash·CSV/GeoJSON 구조·Python importer syntax 및 `git diff --check` 확인.
 - API HTTP/security의 새 기능 전체 흐름과 실제 모바일 화면은 미검증. Dev API 새 코드 배포와 health·설정·OpenAPI 계약 확인은 완료했다.
-  Live DB·환경·기능 활성화·배포는 변경하지 않았다. develop 병합·푸시는 완료했으며 main 대상 PR은 아직 등록하지 않았다.
+  이 시점의 Live 미반영 상태 이후 진행 내역은 아래 Live 적용 기록을 따른다.
 - 데이터 적재·로컬 구현 검증 완료. 사용자가 1.5km를 선택해 기본값을 갱신했고 develop 반영·Dev 배포를 완료했다.
 
 ## 수동 재검증
@@ -133,4 +133,23 @@ NOOK_461_DEV_URL/NOOK_461_DEV_USER/NOOK_461_DEV_PASSWORD 환경변수로 전달�
 - 배포된 OpenAPI에서도 검색 endpoint 및 query/groupId/page/size/sort/latitude/longitude 계약 유지 확인.
 - 로그인 사용자로 새 검색 endpoint를 호출하는 전체 흐름·모바일 화면은 미검증.
   실제 검색 SQL 검증과 배포/설정 확인을 구분한다.
-- main 대상 PR·Live 반영은 아직 진행하지 않았다.
+- 이후 main 대상 PR 및 Live 데이터 적용은 아래 기록을 따른다.
+
+## Live 적용 기록 (2026-12-04)
+
+- 사용자 승인: “그럼 피알 올리고 라이브 반영 하자.” 실행자: 백도현의 요청으로 Codex가 적용.
+- [main 대상 PR #270](https://github.com/Nexters/nook-server/pull/270) 생성. 최초 코드 CI의
+  `./gradlew check`와 Admin Web 검사 통과. 로컬 컨테이너 제외 검증과 GitHub CI 결과를 구분한다.
+- Live RDS `nook-live-mysql.cj6sgwcosrho.ap-northeast-2.rds.amazonaws.com:3306/nook`, MySQL 8.4.8.
+  사전 조회에서 geodata 테이블이 없음을 확인한 뒤 `ddl/up.sql`의 신규 참조 테이블 3개만 생성했다.
+- 18:49~19:11 KST 데이터 적재. Dev 전용 CLI의 주소 제한은 유지하고, 승인된 Live 연결에서
+  동일 importer의 manifest/hash 검사와 적재 함수를 호출했다. 자격증명은 기존 env에서 메모리로 읽었다.
+- 처음부터 압축 원본·작은 경계 조각 방식으로 적용했다. 역 1,099건, 시도 17·시군구 252·행정동 3,559건,
+  조각 58,365건 적재. 전체 import_complete 및 snapshot_ready 확인.
+- 원본 압축 경계 hash 불일치 0, 참조 없는 조각 0, 부모별 조각 수 불일치 0, 물리 FK 0.
+  모든 조각 SRID 4326, 최대 도형 32,017 byte. 군자 역 좌표·동대문구 내부점·1km 밖/1.5km 안 거리 샘플 확인.
+  상세 SQL·최종 검증 시각은 `verification/live-data-verification.json`에 기록했다.
+- 적재 전후 DB uptime 증가, Live API·worker healthy 및 공개 health UP 확인. 업무 테이블 데이터는 수정하지 않았다.
+- 데이터 준비를 확인한 뒤 Live API `.env`에 geographic-enabled=true, radius-meters=1500을 설정했다.
+  새 이미지 배포가 이 설정을 읽는다. 최종 배포 이미지·health 결과는 PR 본문과 Linear에 기록한다.
+- 로그인 사용자의 HTTP 검색 전체 흐름과 실제 모바일 화면은 검증하지 않았다.
