@@ -44,7 +44,7 @@ class OpenAiCoverTitleExtractor(
                 ),
             ),
         ),
-        "reasoning" to mapOf("effort" to "minimal"),
+        "reasoning" to mapOf("effort" to "low"),
         "max_output_tokens" to MAX_OUTPUT_TOKENS,
         "text" to mapOf(
             "format" to mapOf(

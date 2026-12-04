@@ -48,7 +48,7 @@ class OpenAiPostTitleSelector(
                 "content" to listOf(mapOf("type" to "input_text", "text" to toInput())),
             ),
         ),
-        "reasoning" to mapOf("effort" to "minimal"),
+        "reasoning" to mapOf("effort" to "low"),
         "max_output_tokens" to MAX_OUTPUT_TOKENS,
         "text" to mapOf(
             "format" to mapOf(

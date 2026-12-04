@@ -21,6 +21,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.content
 import org.springframework.test.web.client.match.MockRestRequestMatchers.header
+import org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath
 import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
@@ -83,6 +84,10 @@ class OpenAiContentInferenceAdapterTest {
         val fixture = adapterFixture()
         fixture.server.expect(requestTo("https://api.openai.test/v1/responses"))
             .andExpect(content().string(containsString("place_tags")))
+            .andExpect(jsonPath("$.model").value("gpt-6-luna"))
+            .andExpect(jsonPath("$.reasoning.effort").value("low"))
+            .andExpect(jsonPath("$.text.format.type").value("json_schema"))
+            .andExpect(jsonPath("$.text.format.strict").value(true))
             .andExpect(content().string(containsString("SOLO_DINING")))
             .andExpect(content().string(not(containsString("input_image"))))
             .andExpect(content().string(containsString("placeIndex")))
@@ -131,7 +136,11 @@ class OpenAiContentInferenceAdapterTest {
         fixture.server.expect(requestTo("https://api.openai.test/v1/responses"))
             .andExpect(header("Authorization", "Bearer test-key"))
             .andExpect(content().string(containsString("post_content_inference")))
-            .andExpect(content().string(containsString("\"model\":\"gpt-5-mini\"")))
+            .andExpect(jsonPath("$.model").value("gpt-6.1-terra"))
+            .andExpect(jsonPath("$.reasoning.effort").value("low"))
+            .andExpect(jsonPath("$.text.format.type").value("json_schema"))
+            .andExpect(jsonPath("$.text.format.strict").value(true))
+            .andExpect(content().string(containsString("\"model\":\"gpt-6.1-terra\"")))
             .andExpect(content().string(not(containsString("\"title\""))))
             .andExpect(content().string(containsString("\"maxItems\":60")))
             .andRespond(
@@ -165,6 +174,10 @@ class OpenAiContentInferenceAdapterTest {
         val fixture = adapterFixture()
         fixture.server.expect(requestTo("https://api.openai.test/v1/responses"))
             .andExpect(content().string(containsString("post_title_selection")))
+            .andExpect(jsonPath("$.model").value("gpt-6-luna"))
+            .andExpect(jsonPath("$.reasoning.effort").value("low"))
+            .andExpect(jsonPath("$.text.format.type").value("json_schema"))
+            .andExpect(jsonPath("$.text.format.strict").value(true))
             .andExpect(content().string(containsString("카페 in 홍대")))
             .andExpect(content().string(containsString("아프리포코")))
             .andExpect(content().string(containsString("resolvedPlaces")))
@@ -215,6 +228,10 @@ class OpenAiContentInferenceAdapterTest {
         fixture.server.expect(requestTo("https://api.openai.test/v1/responses"))
             .andExpect(content().string(containsString("요즘 뜨고 있는 금주의 신상스폿")))
             .andExpect(content().string(containsString("post_cover_title")))
+            .andExpect(jsonPath("$.model").value("gpt-6-luna"))
+            .andExpect(jsonPath("$.reasoning.effort").value("low"))
+            .andExpect(jsonPath("$.text.format.type").value("json_schema"))
+            .andExpect(jsonPath("$.text.format.strict").value(true))
             .andExpect(content().string(containsString("계정명, 로고")))
             .andRespond(
                 withSuccess(
@@ -240,7 +257,11 @@ class OpenAiContentInferenceAdapterTest {
         val fixture = adapterFixture()
         fixture.server.expect(requestTo("https://api.openai.test/v1/responses"))
             .andExpect(content().string(containsString("place_clues")))
-            .andExpect(content().string(containsString("\"model\":\"gpt-5-mini\"")))
+            .andExpect(jsonPath("$.model").value("gpt-6.1-terra"))
+            .andExpect(jsonPath("$.reasoning.effort").value("low"))
+            .andExpect(jsonPath("$.text.format.type").value("json_schema"))
+            .andExpect(jsonPath("$.text.format.strict").value(true))
+            .andExpect(content().string(containsString("\"model\":\"gpt-6.1-terra\"")))
             .andExpect(content().string(containsString("반복되는 매거진명, 계정명, 로고, 워터마크")))
             .andExpect(content().string(containsString("3 초라멘 | 화양동")))
             .andExpect(content().string(containsString("상위 행정구나 대표 인근역")))
@@ -309,10 +330,13 @@ class OpenAiContentInferenceAdapterTest {
         val imageUrls = TEST_IMAGE_URLS.take(2)
         fixture.server.expect(requestTo("https://api.openai.test/v1/responses"))
             .andExpect(content().string(containsString("\"type\":\"input_image\"")))
+            .andExpect(jsonPath("$.reasoning.effort").value("low"))
+            .andExpect(jsonPath("$.text.format.type").value("json_schema"))
+            .andExpect(jsonPath("$.text.format.strict").value(true))
             .andExpect(content().string(containsString(imageUrls.first())))
             .andExpect(content().string(containsString(imageUrls.last())))
             .andExpect(content().string(containsString("\"detail\":\"high\"")))
-            .andExpect(content().string(containsString("\"model\":\"gpt-5-mini\"")))
+            .andExpect(content().string(containsString("\"model\":\"gpt-6.1-terra\"")))
             .andExpect(content().string(containsString("\"max_output_tokens\":4000")))
             .andExpect(content().string(containsString("판단, 요약, 번역, 맞춤법 교정")))
             .andExpect(content().string(containsString("imageIndex")))
@@ -406,6 +430,10 @@ class OpenAiContentInferenceAdapterTest {
         val fixture = adapterFixture()
         fixture.server.expect(requestTo("https://api.openai.test/v1/responses"))
             .andExpect(content().string(containsString("place_candidate_selection")))
+            .andExpect(jsonPath("$.model").value("gpt-6-luna"))
+            .andExpect(jsonPath("$.reasoning.effort").value("low"))
+            .andExpect(jsonPath("$.text.format.type").value("json_schema"))
+            .andExpect(jsonPath("$.text.format.strict").value(true))
             .andExpect(content().string(containsString("matchedQueries")))
             .andExpect(content().string(containsString("evidenceText")))
             .andExpect(content().string(containsString("addressHint")))
@@ -532,12 +560,24 @@ class OpenAiContentInferenceAdapterTest {
         }
     }
 
-    private fun adapterFixture(): AdapterFixture {
+    @Test
+    fun `uses an explicitly configured place clue model`() {
+        val fixture = adapterFixture(OpenAiProperties(apiKey = "test-key", placeClueModel = "custom-clue-model"))
+        fixture.server.expect(requestTo("https://api.openai.test/v1/responses"))
+            .andExpect(jsonPath("$.model").value("custom-clue-model"))
+            .andExpect(jsonPath("$.reasoning.effort").value("low"))
+            .andRespond(withSuccess(response("""{"places":[]}"""), MediaType.APPLICATION_JSON))
+
+        val result = fixture.adapter.infer(PostContentInference.Request(null, emptyList(), null))
+        assertEquals(emptyList(), result.placeClues)
+        fixture.server.verify()
+    }
+
+    private fun adapterFixture(properties: OpenAiProperties = OpenAiProperties(apiKey = "test-key")): AdapterFixture {
         val builder = RestClient.builder().baseUrl("https://api.openai.test")
         val server = MockRestServiceServer.bindTo(builder).build()
         val restClient = builder.build()
         val objectMapper = jacksonObjectMapper()
-        val properties = OpenAiProperties(apiKey = "test-key")
         val recordedUsage = mutableListOf<OpenAiTokenUsage>()
         val tokenUsageTracker = OpenAiTokenUsageTracker(OpenAiTokenUsageRecorder(recordedUsage::add))
         return AdapterFixture(
