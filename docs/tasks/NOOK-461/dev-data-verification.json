@@ -1,0 +1,90 @@
+{
+  "environment": "Dev",
+  "verified_at": "2026-12-04T17:35:11.234815+09:00",
+  "checks": [
+    {
+      "sql": "SELECT DATABASE() AS database_name, VERSION() AS mysql_version",
+      "rows": [
+        {
+          "database_name": "nook",
+          "mysql_version": "8.4.11"
+        }
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS station_rows, COUNT(DISTINCT search_name) AS station_names FROM geodata_railway_stations",
+      "rows": [
+        {
+          "station_rows": 1099,
+          "station_names": 973
+        }
+      ]
+    },
+    {
+      "sql": "SELECT area_level, COUNT(*) AS area_rows,\n       SUM(JSON_EXTRACT(source_properties, '$.import_complete') = TRUE) AS complete_rows,\n       SUM(JSON_EXTRACT(source_properties, '$.snapshot_ready') = TRUE) AS ready_rows\nFROM geodata_administrative_areas GROUP BY area_level",
+      "rows": [
+        {
+          "area_level": "sido",
+          "area_rows": 17,
+          "complete_rows": "17",
+          "ready_rows": "17"
+        },
+        {
+          "area_level": "sigungu",
+          "area_rows": 252,
+          "complete_rows": "252",
+          "ready_rows": "252"
+        },
+        {
+          "area_level": "dong",
+          "area_rows": 3559,
+          "complete_rows": "3559",
+          "ready_rows": "3559"
+        }
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS boundary_parts, MIN(ST_SRID(boundary)) AS min_srid, MAX(ST_SRID(boundary)) AS max_srid,\n       MAX(OCTET_LENGTH(boundary)) AS max_geometry_bytes FROM geodata_administrative_area_parts",
+      "rows": [
+        {
+          "boundary_parts": 58365,
+          "min_srid": 4326,
+          "max_srid": 4326,
+          "max_geometry_bytes": 32017
+        }
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS orphan_parts FROM geodata_administrative_area_parts part\nLEFT JOIN geodata_administrative_areas area ON area.id = part.area_id WHERE area.id IS NULL",
+      "rows": [
+        {
+          "orphan_parts": 0
+        }
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS mismatched_part_counts FROM geodata_administrative_areas area\nWHERE (SELECT COUNT(*) FROM geodata_administrative_area_parts part WHERE part.area_id = area.id)\n      <> CAST(JSON_UNQUOTE(JSON_EXTRACT(area.source_properties, '$.part_count')) AS UNSIGNED)",
+      "rows": [
+        {
+          "mismatched_part_counts": 0
+        }
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS corrupted_original_boundaries FROM geodata_administrative_areas\nWHERE SHA2(boundary_wkb_gzip, 256) <> JSON_UNQUOTE(JSON_EXTRACT(source_properties, '$.boundary_gzip_sha256'))",
+      "rows": [
+        {
+          "corrupted_original_boundaries": 0
+        }
+      ]
+    },
+    {
+      "sql": "SELECT COUNT(*) AS foreign_keys FROM information_schema.table_constraints\nWHERE constraint_schema = DATABASE() AND constraint_type = 'FOREIGN KEY'\n  AND table_name IN ('geodata_railway_stations', 'geodata_administrative_areas', 'geodata_administrative_area_parts')",
+      "rows": [
+        {
+          "foreign_keys": 0
+        }
+      ]
+    }
+  ]
+}

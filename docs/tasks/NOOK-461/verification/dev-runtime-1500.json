@@ -1,0 +1,24 @@
+{
+  "verified_at": "2026-12-04T18:31:02.425139+09:00",
+  "workflow_url": "https://github.com/Nexters/nook-server/actions/runs/47306284117",
+  "workflow_conclusion": "success",
+  "develop_code_commit": "d02a80c6c1ae5a8c36c3166f24395cab9c7f2c98",
+  "api_image": "everynook.cr.gabiacloud.com/nook/nook-api:dev-520-d02a80c6",
+  "worker_image": "everynook.cr.gabiacloud.com/nook/nook-worker:dev-520-d02a80c6",
+  "api_health": "UP",
+  "worker_health": "UP",
+  "geographic_enabled": true,
+  "radius_meters": 1500,
+  "active_profile": "dev",
+  "deployed_query_parameters": [
+    "query",
+    "groupId",
+    "page",
+    "size",
+    "sort",
+    "latitude",
+    "longitude"
+  ],
+  "authenticated_http_search_e2e": "not performed",
+  "live_changed": false
+}
