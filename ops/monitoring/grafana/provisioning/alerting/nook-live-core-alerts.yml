@@ -641,7 +641,9 @@ groups:
                 type: prometheus
                 uid: prometheus
               editorMode: code
-              expr: 'hikaricp_connections_pending{job="nook-api", env="live"} > 0 or hikaricp_connections_active{job="nook-api", env="live"} / clamp_min(hikaricp_connections_max{job="nook-api", env="live"}, 1) >= 0.9'
+              expr: 'clamp_max((hikaricp_connections_pending{job="nook-api", env="live"} > bool 0) + (hikaricp_connections_active{job="nook-api", env="live"} / clamp_min(hikaricp_connections_max{job="nook-api", env="live"}, 1) >= bool 0.9), 1)'
+              instant: true
+              range: false
               intervalMs: 1000
               maxDataPoints: 43200
               refId: A
@@ -689,7 +691,7 @@ groups:
         for: 3m
         annotations:
           summary: live API의 DB connection pool이 고갈되고 있습니다.
-          description: Hikari pending connection이 발생했거나 pool 사용률이 3분 동안 90% 이상으로 유지됐습니다.
+          description: Hikari 현재 연결 대기가 있거나 pool 사용률이 90% 이상인 상태가 3분 연속 유지됐습니다.
         labels:
           env: live
           service: nook-api
