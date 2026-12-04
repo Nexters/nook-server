@@ -13,3 +13,8 @@ nook:
   openapi:
     servers:
       - https://api-dev.everynook.co.kr
+
+place:
+  saved-search:
+    geographic-enabled: ${PLACE_SAVED_SEARCH_GEOGRAPHIC_ENABLED:true}
+    radius-meters: ${PLACE_SAVED_SEARCH_RADIUS_METERS:1500}

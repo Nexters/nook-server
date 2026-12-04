@@ -165,6 +165,8 @@ private class SearchQueries(private val jdbc: NamedParameterJdbcTemplate) {
         "sort" to null,
         "latitude" to null,
         "longitude" to null,
+        "filterByGeography" to false,
+        "geographicPlaceIds" to listOf(0L),
         "pattern" to "%${keyword.replace("!", "!!").replace("%", "!%").replace("_", "!_")}%",
     )
 

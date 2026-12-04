@@ -290,6 +290,8 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                   )
               )
               AND (
+                (:filterByGeography = TRUE AND p.id IN (:geographicPlaceIds))
+                OR (:filterByGeography = FALSE AND (
                   p.name LIKE :pattern ESCAPE '!'
                   OR p.address LIKE :pattern ESCAPE '!'
                   OR p.category LIKE :pattern ESCAPE '!'
@@ -301,6 +303,7 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                         AND tag_catalog.display_name LIKE :pattern ESCAPE '!'
                         AND JSON_CONTAINS(p.representative_tags, JSON_QUOTE(tag_catalog.tag_code))
                   )
+                ))
               )
             ORDER BY
                 CASE WHEN :sort = 'NEAREST' THEN $PLACE_DISTANCE_SCORE_SQL END ASC,
@@ -370,6 +373,8 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                   )
               )
               AND (
+                (:filterByGeography = TRUE AND p.id IN (:geographicPlaceIds))
+                OR (:filterByGeography = FALSE AND (
                   p.name LIKE :pattern ESCAPE '!'
                   OR p.address LIKE :pattern ESCAPE '!'
                   OR p.category LIKE :pattern ESCAPE '!'
@@ -381,6 +386,7 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                         AND tag_catalog.display_name LIKE :pattern ESCAPE '!'
                         AND JSON_CONTAINS(p.representative_tags, JSON_QUOTE(tag_catalog.tag_code))
                   )
+                ))
               )
         """,
         nativeQuery = true,
@@ -393,6 +399,8 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
         @Param("sort") sort: String? = null,
         @Param("latitude") latitude: BigDecimal? = null,
         @Param("longitude") longitude: BigDecimal? = null,
+        @Param("filterByGeography") filterByGeography: Boolean = false,
+        @Param("geographicPlaceIds") geographicPlaceIds: List<Long> = listOf(0L),
     ): Page<SavedPlaceSearchProjection>
 
     @Query(
@@ -419,6 +427,8 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
             WHERE user_group.user_id = :userId
               AND user_group.deleted_at IS NULL
               AND (
+                (:filterByGeography = TRUE AND p.id IN (:geographicPlaceIds))
+                OR (:filterByGeography = FALSE AND (
                   p.name LIKE :pattern ESCAPE '!'
                   OR p.address LIKE :pattern ESCAPE '!'
                   OR p.category LIKE :pattern ESCAPE '!'
@@ -430,6 +440,7 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                         AND tag_catalog.display_name LIKE :pattern ESCAPE '!'
                         AND JSON_CONTAINS(p.representative_tags, JSON_QUOTE(tag_catalog.tag_code))
                   )
+                ))
               )
             GROUP BY user_group.id, user_group.name, user_group.color
             ORDER BY user_group.id ASC
@@ -439,6 +450,8 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
     fun findSavedPlaceSearchGroups(
         @Param("userId") userId: Long,
         @Param("pattern") pattern: String,
+        @Param("filterByGeography") filterByGeography: Boolean = false,
+        @Param("geographicPlaceIds") geographicPlaceIds: List<Long> = listOf(0L),
     ): List<SavedPlaceSearchGroupProjection>
 }
 

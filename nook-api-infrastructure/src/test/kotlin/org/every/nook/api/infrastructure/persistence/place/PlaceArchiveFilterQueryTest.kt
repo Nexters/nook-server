@@ -172,6 +172,34 @@ class PlaceArchiveFilterQueryTest {
         }
     }
 
+    @Test
+    fun `geographic search expands beyond text but preserves shared access and count`() {
+        val places = rows("searchSavedPlaces", null, geographicPlaceIds = listOf(1, 3, 5), pattern = "%absent%")
+        assertEquals(listOf(1L, 3L), places.map { (it.getValue("id") as Number).toLong() }.sorted())
+        val count = rows("countSavedPlaceSearch", null, geographicPlaceIds = listOf(1, 3, 5), pattern = "%absent%")
+        assertEquals(2L, (count.single().values.single() as Number).toLong())
+        val limited = rows("searchSavedPlaces", listOf(1), geographicPlaceIds = listOf(1, 3, 5))
+        assertEquals(listOf(1L), limited.map { (it.getValue("id") as Number).toLong() })
+    }
+
+    @Test
+    fun `known area with no candidate does not fall back to matching text`() {
+        assertEquals(emptyList(), rows("searchSavedPlaces", null, geographicPlaceIds = emptyList()))
+        val count = rows("countSavedPlaceSearch", null, geographicPlaceIds = emptyList())
+        assertEquals(0L, (count.single().values.single() as Number).toLong())
+    }
+
+    @Test
+    fun `geographic archive facets use the same candidates while nearest still uses GPS`() {
+        jdbc.execute("ALTER TABLE user_groups ADD name VARCHAR(100) DEFAULT 'archive'")
+        val groups = rows("findSavedPlaceSearchGroups", null, geographicPlaceIds = listOf(1, 3))
+        assertEquals(listOf(1L), groups.map { (it.getValue("id") as Number).toLong() })
+        assertEquals(1L, (groups.single().getValue("matchedPlaceCount") as Number).toLong())
+        jdbc.execute("UPDATE places SET latitude = 37.5 + id * 0.01")
+        val places = rows("searchSavedPlaces", null, sort = "NEAREST", geographicPlaceIds = listOf(1, 3))
+        assertEquals(listOf(1L, 3L), places.map { (it.getValue("id") as Number).toLong() })
+    }
+
     private fun List<Map<String, Any?>>.placeIds(): List<Long> = map { (it.getValue("placeId") as Number).toLong() }
 
     private fun count(groupIds: List<Long>?): Long =
@@ -193,14 +221,17 @@ class PlaceArchiveFilterQueryTest {
         limit: Int = 20,
         sort: String? = null,
         after: Map<String, Any?>? = null,
+        geographicPlaceIds: List<Long>? = null,
+        pattern: String = "%o%",
     ): List<Map<String, Any?>> {
         val repository = when (method) {
             "countRecentPlaces" -> RecentPlaceCountJpaRepository::class
             "findSortedRecentPlaces" -> RecentPlaceSortJpaRepository::class
             else -> UserPlaceBookmarkJpaRepository::class
         }
-        val query = repository.memberFunctions.single { it.name == method }
-            .findAnnotation<Query>()!!.value
+        val methodName = if (method == "countSavedPlaceSearch") "searchSavedPlaces" else method
+        val annotation = repository.memberFunctions.single { it.name == methodName }.findAnnotation<Query>()!!
+        val query = if (method == "countSavedPlaceSearch") annotation.countQuery else annotation.value
         return namedJdbc.queryForList(
             if (method == "searchSavedPlaces") query + " LIMIT :limit OFFSET 0" else query,
             mapOf(
@@ -220,7 +251,9 @@ class PlaceArchiveFilterQueryTest {
                 "latitude" to 37.51,
                 "longitude" to 127,
                 "groupId" to groupIds?.singleOrNull(),
-                "pattern" to "%o%",
+                "filterByGeography" to (geographicPlaceIds != null),
+                "geographicPlaceIds" to (geographicPlaceIds?.ifEmpty { listOf(0L) } ?: listOf(0L)),
+                "pattern" to pattern,
                 "limit" to limit,
             ),
         )
