@@ -1,0 +1,68 @@
+{
+  "retrieved_date": "2026-12-04",
+  "stations_source_page": "https://data.kric.go.kr/rips/M_01_01/detail.do?id=32",
+  "stations_download": "https://data.kric.go.kr/rips/dataset/download.file?type=filedata&id=32&operation=1",
+  "stations_catalog": "https://www.data.go.kr/data/15013205/standard.do",
+  "administrative_source_page": "https://www.data.go.kr/data/15129688/fileData.do",
+  "administrative_boundary_date": "2025-06-30",
+  "administrative_code_system": "SGIS census administrative area codes, not interchangeable with MOIS codes",
+  "point_note": "Administrative representative coordinates and centroids were computed from source boundary geometry; they are not official urban neighborhood centers. Original boundaries are retained without simplification.",
+  "files": [
+    {
+      "name": "README.txt",
+      "bytes": 3003,
+      "sha256": "cc07cdf5ca2eeccecd4fcf7baf3d0742d27837a3f649d4bedf87d5234aaeeaf1"
+    },
+    {
+      "name": "admin-areas.csv",
+      "bytes": 730646,
+      "sha256": "3cfc08b0babb9184b05ed276088bca4eb395778907c603330a8964dea635eb23"
+    },
+    {
+      "name": "admin-dong.geojson.gz",
+      "bytes": 118244204,
+      "sha256": "10647e09ae68f06d5ab42d81a2b37dfc73828f3065db8ab74a5c97bb866b10df"
+    },
+    {
+      "name": "admin-original.zip",
+      "bytes": 269032521,
+      "sha256": "f1cf0f9de453ac7eaacb273f39cee52851183372b9ddfda428a967c3a670b2c6"
+    },
+    {
+      "name": "admin-quality.json",
+      "bytes": 940,
+      "sha256": "309f36400c3c3c352f1f2fe5069884e9f351a976573d8edc8a043fb3f843640a"
+    },
+    {
+      "name": "admin-sido.geojson.gz",
+      "bytes": 75360731,
+      "sha256": "59904abaab35ad7def74ada6ec51e5a14c347ab97a1d3b8e7ead3cb5fd63db19"
+    },
+    {
+      "name": "admin-sigungu.geojson.gz",
+      "bytes": 85106074,
+      "sha256": "456a345d2347406355f1507ddd9d37ba43c9583ffbc4bb78bcfd5947413c9969"
+    },
+    {
+      "name": "stations-original.xlsx",
+      "bytes": 313132,
+      "sha256": "cdf1d84a7e5c898b2aacd622783ba8ba9af35c40bee0561dc97d55ce8e063f94"
+    },
+    {
+      "name": "stations-quality.json",
+      "bytes": 2972,
+      "sha256": "008d3447e0552a4622e1c3ca7d034dba507179907e806027cc95201946aa9c6b"
+    },
+    {
+      "name": "stations.csv",
+      "bytes": 251650,
+      "sha256": "0d5bbafce30816bebb9f24af6175545089371569551c039d01eeacf3ee4a6878"
+    },
+    {
+      "name": "validation.json",
+      "bytes": 542,
+      "sha256": "05cecb194eaab8e3037e210b5738454a18ec85e6dcc541cd3497740123bb06ab"
+    }
+  ],
+  "validation_file": "validation.json"
+}

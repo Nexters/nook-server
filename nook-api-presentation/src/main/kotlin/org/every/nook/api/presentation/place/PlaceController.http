@@ -55,6 +55,12 @@ GET {{baseUrl}}/api/v1/places/saved/search?query=라자냐&page=0&size=20
 ### 장소 태그명 검색
 GET {{baseUrl}}/api/v1/places/saved/search?query=조용&page=0&size=20
 
+### 생활권 검색: 군자와 군자역은 같은 역 주변 반경, 정렬은 요청값 유지
+GET {{baseUrl}}/api/v1/places/saved/search?query=군자역&sort=LATEST&page=0&size=20
+
+### 행정구역 검색: 동대문역 반경과 구분해 동대문구 경계 안의 저장 장소 조회
+GET {{baseUrl}}/api/v1/places/saved/search?query=동대문구&sort=LATEST&page=0&size=20
+
 ### 저장 장소 검색: 최신 저장순 (정렬 미지정 시 기존 관련도순 유지)
 GET {{baseUrl}}/api/v1/places/saved/search?query=카페&sort=LATEST&groupId=1&page=0&size=20
 

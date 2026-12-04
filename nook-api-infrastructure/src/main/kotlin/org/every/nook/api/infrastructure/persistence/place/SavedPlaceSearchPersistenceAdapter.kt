@@ -12,8 +12,10 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 @Component
-class SavedPlaceSearchPersistenceAdapter(private val bookmarkRepository: UserPlaceBookmarkJpaRepository) :
-    SavedPlaceSearchPort {
+class SavedPlaceSearchPersistenceAdapter(
+    private val bookmarkRepository: UserPlaceBookmarkJpaRepository,
+    private val geographicSearch: SavedPlaceGeographicSearch? = null,
+) : SavedPlaceSearchPort {
     @Transactional(readOnly = true)
     override fun search(
         userId: Long,
@@ -24,6 +26,9 @@ class SavedPlaceSearchPersistenceAdapter(private val bookmarkRepository: UserPla
         ordering: PlaceOrdering?,
     ): SavedPlaceSearchPageView {
         val pattern = keyword.toLikePattern()
+        val geographicPlaceIds = geographicSearch?.findPlaceIds(userId, keyword)
+        val filterByGeography = geographicPlaceIds != null
+        val placeIds = geographicPlaceIds?.ifEmpty { listOf(0L) } ?: listOf(0L)
         val result = bookmarkRepository.searchSavedPlaces(
             userId = userId,
             pattern = pattern,
@@ -32,6 +37,8 @@ class SavedPlaceSearchPersistenceAdapter(private val bookmarkRepository: UserPla
             sort = ordering?.sort?.name,
             latitude = ordering?.latitude,
             longitude = ordering?.longitude,
+            filterByGeography = filterByGeography,
+            geographicPlaceIds = placeIds,
         )
         return SavedPlaceSearchPageView(
             items = result.content.map { row ->
@@ -46,7 +53,12 @@ class SavedPlaceSearchPersistenceAdapter(private val bookmarkRepository: UserPla
                     shareToken = row.shareToken,
                 )
             },
-            groups = bookmarkRepository.findSavedPlaceSearchGroups(userId, pattern).map { row ->
+            groups = bookmarkRepository.findSavedPlaceSearchGroups(
+                userId,
+                pattern,
+                filterByGeography,
+                placeIds,
+            ).map { row ->
                 SavedPlaceSearchGroupView(
                     id = row.id,
                     name = row.name,

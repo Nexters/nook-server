@@ -1,6 +1,8 @@
 package org.every.nook.api.infrastructure.persistence.place
 
 import org.every.nook.api.application.place.PlaceAccessType
+import org.every.nook.api.application.place.PlaceOrdering
+import org.every.nook.api.application.place.PlaceSort
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
@@ -67,5 +69,21 @@ class SavedPlaceSearchPersistenceAdapterTest {
 
         assertEquals(PlaceAccessType.SHARED, result.items.single().accessType)
         assertEquals("share-token-value", result.items.single().shareToken)
+    }
+
+    @Test
+    fun `geographic candidates filter page and facets without replacing requested ordering`() {
+        val geography = mock(SavedPlaceGeographicSearch::class.java)
+        val adapter = SavedPlaceSearchPersistenceAdapter(repository, geography)
+        val pageable = PageRequest.of(0, 20)
+        `when`(geography.findPlaceIds(7, "군자")).thenReturn(emptyList())
+        `when`(repository.searchSavedPlaces(7, "%군자%", null, pageable, "LATEST", null, null, true, listOf(0L)))
+            .thenReturn(PageImpl(emptyList(), pageable, 0))
+
+        val result = adapter.search(7, "군자", null, 0, 20, PlaceOrdering(PlaceSort.LATEST))
+
+        assertEquals(0, result.totalElements)
+        verify(repository).searchSavedPlaces(7, "%군자%", null, pageable, "LATEST", null, null, true, listOf(0L))
+        verify(repository).findSavedPlaceSearchGroups(7, "%군자%", true, listOf(0L))
     }
 }
