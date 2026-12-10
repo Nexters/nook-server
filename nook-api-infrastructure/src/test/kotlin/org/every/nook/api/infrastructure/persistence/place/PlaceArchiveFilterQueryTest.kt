@@ -151,6 +151,21 @@ class PlaceArchiveFilterQueryTest {
     }
 
     @Test
+    fun `saved search returns coordinates for owned and shared matches`() {
+        jdbc.execute("UPDATE places SET name = 'foo', latitude = 37.5 + id * 0.01, longitude = 127 + id * 0.01")
+        val matches = rows("searchSavedPlaces", null).associateBy { (it.getValue("id") as Number).toLong() }
+
+        val owned = matches.getValue(1L)
+        assertEquals(37.51, (owned.getValue("latitude") as Number).toDouble())
+        assertEquals(127.01, (owned.getValue("longitude") as Number).toDouble())
+        assertEquals(null, owned["shareToken"])
+        val shared = matches.getValue(3L)
+        assertEquals(37.53, (shared.getValue("latitude") as Number).toDouble())
+        assertEquals(127.03, (shared.getValue("longitude") as Number).toDouble())
+        assertEquals("other-token", shared["shareToken"])
+    }
+
+    @Test
     fun `map and search return owned access without tokens and deterministic active shared tokens`() {
         jdbc.execute("UPDATE places SET name = 'foo'")
         listOf("findMapPlaces", "searchSavedPlaces").forEach { method ->
