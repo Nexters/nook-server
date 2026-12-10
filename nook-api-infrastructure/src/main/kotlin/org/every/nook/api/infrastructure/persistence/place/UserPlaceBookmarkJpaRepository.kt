@@ -204,6 +204,8 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                 p.address AS address,
                 p.category AS category,
                 p.provider_category AS providerCategory,
+                p.latitude AS latitude,
+                p.longitude AS longitude,
                 COALESCE(
                     p.thumbnail_url,
                     (
@@ -491,6 +493,8 @@ interface RecentPlaceProjection {
 }
 
 interface SavedPlaceSearchProjection {
+    val latitude: BigDecimal
+    val longitude: BigDecimal
     val shareToken: String?
     val id: Long
     val name: String
