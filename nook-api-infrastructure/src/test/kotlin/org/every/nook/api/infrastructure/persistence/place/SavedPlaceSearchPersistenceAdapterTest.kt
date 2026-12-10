@@ -8,6 +8,7 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
+import java.math.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -19,6 +20,8 @@ class SavedPlaceSearchPersistenceAdapterTest {
     @Test
     fun `maps a saved place page and escapes like wildcards`() {
         val row = mock(SavedPlaceSearchProjection::class.java)
+        `when`(row.latitude).thenReturn(BigDecimal("37.541234"))
+        `when`(row.longitude).thenReturn(BigDecimal("127.055678"))
         val group = mock(SavedPlaceSearchGroupProjection::class.java)
         val pageable = PageRequest.of(1, 2)
         `when`(row.id).thenReturn(17)
@@ -37,6 +40,8 @@ class SavedPlaceSearchPersistenceAdapterTest {
 
         val result = adapter.search(userId = 7, keyword = "100%_!", groupId = 9, page = 1, size = 2, ordering = null)
 
+        assertEquals(BigDecimal("37.541234"), result.items.single().latitude)
+        assertEquals(BigDecimal("127.055678"), result.items.single().longitude)
         assertEquals(PlaceAccessType.OWNED, result.items.single().accessType)
         assertEquals(null, result.items.single().shareToken)
         assertEquals(17, result.items.single().id)
@@ -58,6 +63,8 @@ class SavedPlaceSearchPersistenceAdapterTest {
     @Test
     fun `shared search results carry the public detail token`() {
         val row = mock(SavedPlaceSearchProjection::class.java)
+        `when`(row.latitude).thenReturn(BigDecimal("37.541234"))
+        `when`(row.longitude).thenReturn(BigDecimal("127.055678"))
         `when`(row.name).thenReturn("공유 카페")
         `when`(row.address).thenReturn("서울")
         `when`(row.shareToken).thenReturn("share-token-value")
@@ -67,6 +74,8 @@ class SavedPlaceSearchPersistenceAdapterTest {
 
         val result = adapter.search(7, "카페", null, 0, 20, null)
 
+        assertEquals(BigDecimal("37.541234"), result.items.single().latitude)
+        assertEquals(BigDecimal("127.055678"), result.items.single().longitude)
         assertEquals(PlaceAccessType.SHARED, result.items.single().accessType)
         assertEquals("share-token-value", result.items.single().shareToken)
     }

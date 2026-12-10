@@ -3,6 +3,7 @@ package org.every.nook.api.application.place
 import org.every.nook.api.application.group.error.GroupNotFoundException
 import org.every.nook.api.application.group.port.GroupOwnershipPort
 import org.every.nook.api.application.place.port.SavedPlaceSearchPort
+import java.math.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -13,6 +14,8 @@ class SearchSavedPlacesUseCaseTest {
         val expected = SavedPlaceSearchPageView(
             items = listOf(
                 SavedPlaceSearchItemView(
+                    latitude = BigDecimal("37.541234"),
+                    longitude = BigDecimal("127.055678"),
                     id = 17,
                     name = "카페 누크",
                     address = "서울 성동구",
