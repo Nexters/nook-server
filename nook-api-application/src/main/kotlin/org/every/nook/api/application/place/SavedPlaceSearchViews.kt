@@ -1,5 +1,7 @@
 package org.every.nook.api.application.place
 
+import java.math.BigDecimal
+
 data class SavedPlaceSearchItemView(
     val id: Long,
     val name: String,
@@ -7,6 +9,8 @@ data class SavedPlaceSearchItemView(
     val category: String?,
     val categoryGroup: PlaceCategoryGroup = PlaceCategoryGroup.ETC,
     val thumbnailUrl: String?,
+    val latitude: BigDecimal,
+    val longitude: BigDecimal,
     val accessType: PlaceAccessType = PlaceAccessType.OWNED,
     val shareToken: String? = null,
 )
