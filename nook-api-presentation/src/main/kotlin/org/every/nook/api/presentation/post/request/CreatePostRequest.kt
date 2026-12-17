@@ -10,7 +10,11 @@ import jakarta.validation.constraints.Positive
 import jakarta.validation.constraints.Size
 
 data class CreatePostRequest(
-    @field:Schema(description = "저장할 게시물 URL", example = "https://www.instagram.com/p/example", maxLength = 2048)
+    @field:Schema(
+        description = "저장할 Instagram 게시물·릴스·공유 URL (/p/, /reel/, /share/)",
+        example = "https://www.instagram.com/p/example",
+        maxLength = 2048,
+    )
     @field:NotBlank
     @field:Size(max = MAX_URL_LENGTH)
     val url: String,

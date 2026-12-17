@@ -5,6 +5,7 @@ import org.every.nook.api.application.analytics.UserAnalyticsEventRecorder
 import org.every.nook.api.application.analytics.UserAnalyticsRecord
 import org.every.nook.api.application.analytics.UserAnalyticsTargetType
 import org.every.nook.api.application.content.PostSourceResolver
+import org.every.nook.api.application.content.PostUrlResolver
 import org.every.nook.api.application.content.UnsupportedPostUrlException
 import org.every.nook.api.application.group.error.GroupNotFoundException
 import org.every.nook.api.application.group.error.InvalidGroupException
@@ -26,11 +27,13 @@ class CreatePostUseCase(
     private val reusePostPort: ReusePostPort,
     private val createPostPort: CreatePostPort,
     private val analyticsRecorder: UserAnalyticsEventRecorder = UserAnalyticsEventRecorder.NONE,
+    private val postUrlResolver: PostUrlResolver = PostUrlResolver { it },
 ) {
     operator fun invoke(command: Command): Result {
         val groupIds = command.groupIds.toSet()
         validateGroups(command.userId, groupIds)
-        val source = postSourceResolver.resolve(command.url) ?: throw UnsupportedPostUrlException()
+        val resolvedUrl = postUrlResolver.resolve(command.url)
+        val source = postSourceResolver.resolve(resolvedUrl) ?: throw UnsupportedPostUrlException()
         val existingPost = findExistingPostPort.find(source)
         val savedPost = if (existingPost != null) {
             reusePostPort.reuse(
@@ -44,7 +47,7 @@ class CreatePostUseCase(
                 userId = command.userId,
                 post = Post(
                     source = source,
-                    canonicalUrl = command.url.toCanonicalUrl(),
+                    canonicalUrl = resolvedUrl.toCanonicalUrl(),
                 ),
                 memo = command.memo,
                 groupIds = groupIds,
