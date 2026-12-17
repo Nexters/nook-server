@@ -96,6 +96,16 @@ class RequestLoggingFilter(
         putMdc(RequestLoggingFields.TRANSACTION_TYPE, "request")
         putMdc(RequestLoggingFields.TRANSACTION_DURATION_MS, durationMs)
         putMdc(RequestLoggingFields.RESPONSE_STATUS, status)
+        if (request.isPostSaveRequest() && status >= HttpServletResponse.SC_BAD_REQUEST) {
+            putMdc(
+                RequestLoggingFields.RESPONSE_ERROR_CODE,
+                request.getAttribute(RequestLoggingFields.RESPONSE_ERROR_CODE),
+            )
+            putMdc(
+                RequestLoggingFields.POST_URL_TYPE,
+                request.getAttribute(RequestLoggingFields.POST_URL_TYPE) ?: "unknown",
+            )
+        }
         putMdc(RequestLoggingFields.RESPONSE_CONTENT_TYPE, response.contentType)
         putMdc(RequestLoggingFields.REQUEST_PATH_PARAMS, requestParameterLogFieldExtractor.pathParams(request))
         putMdc(
@@ -108,8 +118,10 @@ class RequestLoggingFilter(
             putMdc(RequestLoggingFields.ERROR_MESSAGE, it.message)
         }
 
-        putBodyContext("request.body", request, properties.body.requestEnabled)
-        putBodyContext("response.body", response, properties.body.responseEnabled)
+        if (!request.isPostSaveRequest()) {
+            putBodyContext("request.body", request, properties.body.requestEnabled)
+            putBodyContext("response.body", response, properties.body.responseEnabled)
+        }
     }
 
     private fun putBodyContext(prefix: String, message: Any, enabled: Boolean) {

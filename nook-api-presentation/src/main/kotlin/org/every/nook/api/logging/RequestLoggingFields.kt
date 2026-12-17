@@ -14,6 +14,8 @@ object RequestLoggingFields {
     const val REQUEST_SIZE_BYTES = "request.size.bytes"
 
     const val RESPONSE_STATUS = "response.status"
+    const val RESPONSE_ERROR_CODE = "response.error_code"
+    const val POST_URL_TYPE = "post.url_type"
     const val RESPONSE_CONTENT_TYPE = "response.content_type"
     const val RESPONSE_SIZE_BYTES = "response.size.bytes"
 
