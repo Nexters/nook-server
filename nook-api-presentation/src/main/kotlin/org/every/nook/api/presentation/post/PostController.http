@@ -33,6 +33,16 @@ Content-Type: application/json
   "groupIds": [1, 2]
 }
 
+### Instagram 공유 링크로 저장 시작 - 일반 게시물·릴스 주소로 해석 후 저장
+POST {{baseUrl}}/api/v1/posts
+Content-Type: application/json
+
+{
+  "url": "https://www.instagram.com/share/Oxy14k5D9",
+  "memo": null,
+  "groupIds": [1]
+}
+
 ### URL로 게시물 생성 실패 - 그룹 누락
 POST {{baseUrl}}/api/v1/posts
 Content-Type: application/json

@@ -4,6 +4,7 @@ import org.every.nook.api.application.analytics.UserAnalyticsEventRecorder
 import org.every.nook.api.application.content.ExtractPostContentUseCase
 import org.every.nook.api.application.content.PostContentExtractor
 import org.every.nook.api.application.content.PostSourceResolver
+import org.every.nook.api.application.content.PostUrlResolver
 import org.every.nook.api.application.group.port.GroupOwnershipPort
 import org.every.nook.api.application.place.ImageTextExtractor
 import org.every.nook.api.application.post.CreatePostUseCase
@@ -38,7 +39,7 @@ import org.springframework.context.annotation.Configuration
 
 @Configuration
 @EnableConfigurationProperties(PostContentParsingProperties::class)
-class PostUseCaseConfig {
+class PostUseCaseConfig(private val postUrlResolver: PostUrlResolver) {
     @Bean
     fun extractPostContentUseCase(extractors: List<PostContentExtractor>): ExtractPostContentUseCase =
         ExtractPostContentUseCase(extractors)
@@ -58,6 +59,7 @@ class PostUseCaseConfig {
         reusePostPort = reusePostPort,
         createPostPort = createPostPort,
         analyticsRecorder = analyticsRecorder,
+        postUrlResolver = postUrlResolver,
     )
 
     @Bean
