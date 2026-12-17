@@ -42,6 +42,7 @@ GET {{baseUrl}}/api/v1/places/map?northLatitude=37.60&westLongitude=126.80&south
 GET {{baseUrl}}/api/v1/places/recent?size=20&groupIds=
 
 ### 내 저장 장소 검색
+# 응답 items[].latitude/longitude는 장소 WGS84 좌표입니다. 기존 정렬 및 페이지 순서는 유지합니다.
 # 항목에 accessType(OWNED/SHARED), shareToken이 포함됩니다. SHARED는 공유 장소 상세 API를 호출합니다.
 # 장소명, 주소, 카테고리, 내 장소 메모 및 활성 장소 태그명을 부분 일치로 검색합니다.
 GET {{baseUrl}}/api/v1/places/saved/search?query=카페&page=0&size=20

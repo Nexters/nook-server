@@ -224,11 +224,9 @@ class PlaceControllerTest {
         `when`(searchSavedPlacesUseCase(searchQuery)).thenReturn(
             SavedPlaceSearchPageView(
                 items = listOf(
-                    SavedPlaceSearchItemView(
-                        id = 17,
+                    savedSearchItem(
                         name = "공유 카페",
                         address = "서울",
-                        category = "카페",
                         thumbnailUrl = null,
                         accessType = PlaceAccessType.SHARED,
                         shareToken = "share-token-value",
@@ -253,6 +251,8 @@ class PlaceControllerTest {
         mockMvc.get("/api/v1/places/saved/search?query=카페").andExpect {
             status { isOk() }
             jsonPath("$.success.items[0].accessType") { value("SHARED") }
+            jsonPath("$.success.items[0].latitude") { value(37.541234) }
+            jsonPath("$.success.items[0].longitude") { value(127.055678) }
             jsonPath("$.success.items[0].shareToken") { value("share-token-value") }
         }
     }
@@ -571,13 +571,7 @@ class PlaceControllerTest {
         `when`(searchSavedPlacesUseCase(query)).thenReturn(
             SavedPlaceSearchPageView(
                 items = listOf(
-                    SavedPlaceSearchItemView(
-                        id = 17,
-                        name = "카페 누크",
-                        address = "서울 성동구 연무장길 1",
-                        category = "카페",
-                        thumbnailUrl = "https://cdn.example.com/place.jpg",
-                    ),
+                    savedSearchItem(),
                 ),
                 groups = listOf(
                     SavedPlaceSearchGroupView(
@@ -600,6 +594,8 @@ class PlaceControllerTest {
                 status { isOk() }
                 jsonPath("$.success.items[0].name") { value("카페 누크") }
                 jsonPath("$.success.items[0].address") { value("서울 성동구 연무장길 1") }
+                jsonPath("$.success.items[0].latitude") { value(37.541234) }
+                jsonPath("$.success.items[0].longitude") { value(127.055678) }
                 jsonPath("$.success.items[0].category") { value("카페") }
                 jsonPath("$.success.items[0].thumbnailUrl") { value("https://cdn.example.com/place.jpg") }
                 jsonPath("$.success.items[0].id") { value(17) }
@@ -683,3 +679,21 @@ class PlaceControllerTest {
         const val TEST_USER_ID = 1L
     }
 }
+
+private fun savedSearchItem(
+    name: String = "카페 누크",
+    address: String = "서울 성동구 연무장길 1",
+    thumbnailUrl: String? = "https://cdn.example.com/place.jpg",
+    accessType: PlaceAccessType = PlaceAccessType.OWNED,
+    shareToken: String? = null,
+): SavedPlaceSearchItemView = SavedPlaceSearchItemView(
+    id = 17,
+    name = name,
+    address = address,
+    category = "카페",
+    latitude = BigDecimal("37.541234"),
+    longitude = BigDecimal("127.055678"),
+    thumbnailUrl = thumbnailUrl,
+    accessType = accessType,
+    shareToken = shareToken,
+)

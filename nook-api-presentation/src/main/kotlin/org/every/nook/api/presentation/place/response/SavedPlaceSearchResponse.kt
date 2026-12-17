@@ -6,6 +6,7 @@ import org.every.nook.api.application.place.PlaceCategoryGroup
 import org.every.nook.api.application.place.SavedPlaceSearchGroupView
 import org.every.nook.api.application.place.SavedPlaceSearchItemView
 import org.every.nook.api.application.place.SavedPlaceSearchPageView
+import java.math.BigDecimal
 
 data class SavedPlaceSearchPageResponse(
     @field:Schema(description = "내 저장 장소 검색 결과")
@@ -69,6 +70,10 @@ data class SavedPlaceSearchItemResponse(
     val thumbnailUrl: String?,
     @field:Schema(description = "장소 식별자")
     val id: Long,
+    @field:Schema(description = "장소 위도 (WGS84)")
+    val latitude: BigDecimal,
+    @field:Schema(description = "장소 경도 (WGS84)")
+    val longitude: BigDecimal,
     @field:Schema(description = "장소 접근 유형. 공유 그룹 구독으로만 접근하는 장소는 SHARED입니다.")
     val accessType: PlaceAccessType,
     @field:Schema(
@@ -85,6 +90,8 @@ data class SavedPlaceSearchItemResponse(
             categoryGroup = view.categoryGroup,
             thumbnailUrl = view.thumbnailUrl,
             id = view.id,
+            latitude = view.latitude,
+            longitude = view.longitude,
             accessType = view.accessType,
             shareToken = view.shareToken,
         )

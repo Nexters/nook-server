@@ -49,6 +49,8 @@ class SavedPlaceSearchPersistenceAdapter(
                     category = row.category,
                     categoryGroup = PlaceCategoryGroup.from(row.providerCategory),
                     thumbnailUrl = row.thumbnailUrl,
+                    latitude = row.latitude,
+                    longitude = row.longitude,
                     accessType = if (row.shareToken == null) PlaceAccessType.OWNED else PlaceAccessType.SHARED,
                     shareToken = row.shareToken,
                 )
