@@ -69,3 +69,46 @@ CreatePostUseCase에 주입한다. PostSourceResolver와 domain 모델은 변경
   해당 클래스 분리 실행과 동일 check 재실행에서는 모두 통과했다. 해당 테스트/설정은 변경하지 않았으며
   최초 실패 원인은 확정하지 않았다.
 - `git diff --check` 통과. DB 스키마 변경 및 배포는 없다.
+
+## 후속 작업: 저장 실패 진단 로그
+
+### 목적과 승인된 범위
+
+공유 링크 지원과 별개로, 이슈 댓글에서 요청한 저장 실패 사유의 운영 추적을 보완한다.
+사용자가 HTTP 400의 오류 코드와 URL 유형 기록 계획을 확인하고 구현을 승인했다.
+기존 `/share/` 지원 코드는 main/운영에 반영된 상태를 기준으로 한다.
+
+- `POST /api/v1/posts`의 기존 요청 완료 로그에 실패 응답의 `response.error_code`와
+  `post.url_type`을 추가한다. 기존 `request.id`, HTTP 상태, 사용자 문맥을 함께 활용한다.
+- URL 유형은 `share`, `p`, `reel`, `other`, `unknown` 중 하나다. Instagram 호스트의 첫 경로를
+  분류하는 진단용 값이며 URL의 유효성·접근 가능성 판정을 대신하지 않는다.
+- RequestBodyAdvice가 역직렬화 직후, Bean Validation 전에 유형만 요청 attribute로 보관한다.
+  URL 누락·읽을 수 없는 JSON·역직렬화 실패 등은 `unknown`으로 기록한다.
+- ResponseBodyAdvice가 실제 ApiResponse의 오류 코드를 요청 attribute에 보관한다.
+  HTTP 400뿐 아니라 이 경로의 다른 실패 응답에도 같은 진단 필드를 제공한다.
+- 기존 필터가 HTTP 400 이상인 저장 요청에만 두 필드를 MDC로 옮겨 로그를 남긴다.
+  성공 응답과 다른 endpoint에는 추가하지 않는다. HTTP 로깅이 꺼져도 advice가 MDC를 변경하지 않는다.
+- 전체 Instagram URL·query·fragment·본문·메모를 새 로그에 남기지 않는다. 저장 endpoint는
+  본문 로그 옵션이 켜져 있어도 요청/응답 본문을 기록하지 않는다. 다른 endpoint의 본문 정책은 유지한다.
+- 요청·응답 본문 재파싱, 별도 HTTP 요청, DB/DDL 변경, 공개 API 계약 변경은 없다.
+
+### 성공 기준과 검증
+
+실제 MVC 역직렬화·입력 검증·전역 오류 응답과 요청 로그 필터를 연결해 다음을 확인한다.
+
+- URL 유형 분류와 실제 오류 코드, 기존 request ID 및 HTTP 상태가 같은 로그에 남는다.
+- 비공개 게시물 오류 및 입력 검증 오류의 응답을 유지한다.
+- 읽을 수 없는 JSON 등은 오류 코드와 `unknown`을 남긴다.
+- 실패 다음 성공/다른 endpoint/잘못된 JSON 요청에서 이전 진단값이 섞이지 않는다.
+- 본문 로그 설정과 무관하게 URL·추적 파라미터·fragment·메모가 진단 로그에 노출되지 않는다.
+- MySQL 컨테이너 테스트를 제외한 check로 정적 분석·단위/H2 테스트·모듈 의존 방향을 검증한다.
+
+### 후속 작업 실행 결과
+
+- 2026-12-17 KST, 신규 MVC/로그 통합 테스트 7개 통과.
+- `./gradlew -Dorg.gradle.jvmargs='-Xmx2g -XX:MaxMetaspaceSize=768m' check
+  --init-script /tmp/nook-463-no-containers.gradle --no-parallel --max-workers=2` 성공.
+  위에 명시한 MySQL 컨테이너 테스트 7개 클래스를 제외한 실행 대상 1,025개 테스트 실패 0건.
+  Detekt·모듈 의존 검사도 통과했다. 일부 테스트를 제외한 결과이며 전체 check 통과를 의미하지 않는다.
+- `git diff --check` 통과. Docker·브라우저·실제 DB·외부 provider 호출은 수행하지 않았다.
+- 이번 후속 변경의 원격 푸시·PR·운영 배포는 아직 수행하지 않았다.
