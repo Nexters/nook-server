@@ -17,6 +17,7 @@ data class MapPlaceView(
     val tags: List<String> = emptyList(),
     val accessType: PlaceAccessType = PlaceAccessType.OWNED,
     val shareToken: String? = null,
+    val sharedOwnerProfiles: List<SharedPlaceOwnerProfileView> = emptyList(),
 )
 
 data class RecentPlaceView(
@@ -35,6 +36,7 @@ data class RecentPlaceView(
     val tags: List<String> = emptyList(),
     val accessType: PlaceAccessType = PlaceAccessType.OWNED,
     val shareToken: String? = null,
+    val sharedOwnerProfiles: List<SharedPlaceOwnerProfileView> = emptyList(),
     val distanceScore: Double? = null,
 )
 
@@ -59,3 +61,5 @@ data class RecentPlaceCursor(
     val longitude: BigDecimal? = null,
     val distanceScore: Double? = null,
 )
+
+data class SharedPlaceOwnerProfileView(val profileImageUrl: String?)

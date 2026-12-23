@@ -9,6 +9,7 @@ data class SavedPlaceSearchItemView(
     val thumbnailUrl: String?,
     val accessType: PlaceAccessType = PlaceAccessType.OWNED,
     val shareToken: String? = null,
+    val sharedOwnerProfiles: List<SharedPlaceOwnerProfileView> = emptyList(),
 )
 
 data class SavedPlaceSearchGroupView(val id: Long, val name: String, val color: String, val matchedPlaceCount: Long)

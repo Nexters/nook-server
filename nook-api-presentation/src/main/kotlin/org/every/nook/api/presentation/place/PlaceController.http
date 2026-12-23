@@ -10,6 +10,7 @@ Content-Type: application/json
 @placeId = 1
 
 ### 지도 영역의 북마크 장소 조회
+# sharedOwnerProfiles는 선택한 공유 아카이브의 소유자 프로필을 최대 3개 제공합니다.
 # 장소별 tags(최대 4개), accessType(OWNED/SHARED), shareToken이 포함됩니다.
 # SHARED는 GET /api/public/v1/groups/{shareToken}/places/{placeId}로 상세 조회합니다.
 GET {{baseUrl}}/api/v1/places/map?northLatitude=37.60&westLongitude=126.80&southLatitude=37.40&eastLongitude=127.20
@@ -42,6 +43,8 @@ GET {{baseUrl}}/api/v1/places/map?northLatitude=37.60&westLongitude=126.80&south
 GET {{baseUrl}}/api/v1/places/recent?size=20&groupIds=
 
 ### 내 저장 장소 검색
+# 검색에서 groupIds=4,7로 내 아카이브와 공유받은 아카이브 필터를 전달할 수 있습니다.
+# 검색 항목도 현재 아카이브 필터에 해당하는 sharedOwnerProfiles를 포함합니다.
 # 항목에 accessType(OWNED/SHARED), shareToken이 포함됩니다. SHARED는 공유 장소 상세 API를 호출합니다.
 # 장소명, 주소, 카테고리, 내 장소 메모 및 활성 장소 태그명을 부분 일치로 검색합니다.
 GET {{baseUrl}}/api/v1/places/saved/search?query=카페&page=0&size=20
