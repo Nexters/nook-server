@@ -26,13 +26,14 @@ class PlaceMapQueryPersistenceAdapter(
     private val recentCountRepository: RecentPlaceCountJpaRepository,
     private val recentSortRepository: RecentPlaceSortJpaRepository,
     private val tagCatalogPort: PlaceTagCatalogQueryPort = PlaceTagCatalogQueryPort { PlaceTag.defaultDefinitions },
+    private val ownerProfiles: SharedPlaceOwnerProfiles,
     private val objectMapper: ObjectMapper = jacksonObjectMapper(),
 ) : PlaceMapQueryPort {
     @Transactional(readOnly = true)
     override fun findInBounds(userId: Long, bounds: GeoBounds, groupIds: List<Long>?): List<MapPlaceView> {
         if (groupIds != null && groupIds.isEmpty()) return emptyList()
         val tagCatalog = tagCatalogPort.snapshot()
-        return bookmarkRepository.findMapPlaces(
+        val rows = bookmarkRepository.findMapPlaces(
             userId = userId,
             northLatitude = bounds.northLatitude,
             westLongitude = bounds.westLongitude,
@@ -40,7 +41,9 @@ class PlaceMapQueryPersistenceAdapter(
             eastLongitude = bounds.eastLongitude,
             filterByGroups = groupIds != null,
             groupIds = groupIds ?: listOf(0L),
-        ).map { row ->
+        )
+        val profiles = ownerProfiles.find(userId, rows.map { it.id }, groupIds)
+        return rows.map { row ->
             MapPlaceView(
                 id = row.id,
                 name = row.name,
@@ -60,6 +63,7 @@ class PlaceMapQueryPersistenceAdapter(
                 tags = row.representativeTags.toDisplayTags(tagCatalog),
                 accessType = if (row.shareToken == null) PlaceAccessType.OWNED else PlaceAccessType.SHARED,
                 shareToken = row.shareToken,
+                sharedOwnerProfiles = profiles[row.id].orEmpty(),
             )
         }
     }
@@ -80,7 +84,9 @@ class PlaceMapQueryPersistenceAdapter(
     ): List<RecentPlaceView> {
         if (groupIds != null && groupIds.isEmpty()) return emptyList()
         val tagCatalog = tagCatalogPort.snapshot()
-        return recentRows(userId, cursor, limit, groupIds, ordering).map { row ->
+        val rows = recentRows(userId, cursor, limit, groupIds, ordering)
+        val profiles = ownerProfiles.find(userId, rows.map { it.placeId }, groupIds)
+        return rows.map { row ->
             RecentPlaceView(
                 bookmarkId = row.bookmarkId,
                 bookmarkedAt = row.bookmarkedAt,
@@ -102,6 +108,7 @@ class PlaceMapQueryPersistenceAdapter(
                 tags = row.representativeTags.toDisplayTags(tagCatalog),
                 accessType = if (row.shareToken == null) PlaceAccessType.OWNED else PlaceAccessType.SHARED,
                 shareToken = row.shareToken,
+                sharedOwnerProfiles = profiles[row.placeId].orEmpty(),
                 distanceScore = if (ordering.sort == PlaceSort.NEAREST) row.distanceScore else null,
             )
         }

@@ -220,14 +220,14 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                           AND thumbnail_saved_post_place.place_id = p.id
                           AND post_media.media_type = 'IMAGE'
                           AND (
-                              :groupId IS NULL
+                              :filterByGroups = FALSE
                               OR EXISTS (
                                   SELECT 1
                                   FROM group_posts thumbnail_group_post
                                   INNER JOIN user_groups thumbnail_group
                                       ON thumbnail_group.id = thumbnail_group_post.group_id
                                   WHERE thumbnail_group_post.user_saved_post_id = thumbnail_saved_post.id
-                                    AND thumbnail_group_post.group_id = :groupId
+                                    AND thumbnail_group_post.group_id IN (:groupIds)
                                     AND thumbnail_group_post.deleted_at IS NULL
                                     AND thumbnail_group.user_id = upb.user_id
                                     AND thumbnail_group.deleted_at IS NULL
@@ -240,7 +240,7 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                         LIMIT 1
                     )
                 ) AS thumbnailUrl,
-                $PLACE_SHARE_TOKEN_SQL $PLACE_SHARE_TOKEN_END_SQL AS shareToken
+                $FILTERED_PLACE_SHARE_TOKEN_SQL AS shareToken
             FROM user_place_bookmarks upb
             INNER JOIN places p ON p.id = upb.place_id
             WHERE upb.user_id = :userId
@@ -253,23 +253,21 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                         AND usp.deleted_at IS NULL
                         AND uspp.place_id = p.id
                         AND (
-                            :groupId IS NULL
+                            :filterByGroups = FALSE
                             OR EXISTS (
                                 SELECT 1
                                 FROM group_posts group_post
                                 INNER JOIN user_groups user_group ON user_group.id = group_post.group_id
                                 WHERE group_post.user_saved_post_id = usp.id
-                                  AND group_post.group_id = :groupId
+                                  AND group_post.group_id IN (:groupIds)
                                   AND group_post.deleted_at IS NULL
                                   AND user_group.user_id = upb.user_id
                                   AND user_group.deleted_at IS NULL
                             )
                         )
                   )
-                  OR (
-                      :groupId IS NULL
-                      AND EXISTS (
-                          SELECT 1
+                  OR EXISTS (
+                      SELECT 1
                           FROM shared_group_subscriptions subscription
                           INNER JOIN group_share_links share_link
                               ON share_link.id = subscription.share_link_id
@@ -288,7 +286,7 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                             AND shared_group_post.deleted_at IS NULL
                             AND shared_group.deleted_at IS NULL
                             AND shared_saved_post.deleted_at IS NULL
-                      )
+                            AND (:filterByGroups = FALSE OR shared_group.id IN (:groupIds))
                   )
               )
               AND (
@@ -336,23 +334,21 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                         AND usp.deleted_at IS NULL
                         AND uspp.place_id = p.id
                         AND (
-                            :groupId IS NULL
+                            :filterByGroups = FALSE
                             OR EXISTS (
                                 SELECT 1
                                 FROM group_posts group_post
                                 INNER JOIN user_groups user_group ON user_group.id = group_post.group_id
                                 WHERE group_post.user_saved_post_id = usp.id
-                                  AND group_post.group_id = :groupId
+                                  AND group_post.group_id IN (:groupIds)
                                   AND group_post.deleted_at IS NULL
                                   AND user_group.user_id = upb.user_id
                                   AND user_group.deleted_at IS NULL
                             )
                         )
                   )
-                  OR (
-                      :groupId IS NULL
-                      AND EXISTS (
-                          SELECT 1
+                  OR EXISTS (
+                      SELECT 1
                           FROM shared_group_subscriptions subscription
                           INNER JOIN group_share_links share_link
                               ON share_link.id = subscription.share_link_id
@@ -371,7 +367,7 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                             AND shared_group_post.deleted_at IS NULL
                             AND shared_group.deleted_at IS NULL
                             AND shared_saved_post.deleted_at IS NULL
-                      )
+                            AND (:filterByGroups = FALSE OR shared_group.id IN (:groupIds))
                   )
               )
               AND (
@@ -396,13 +392,14 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
     fun searchSavedPlaces(
         @Param("userId") userId: Long,
         @Param("pattern") pattern: String,
-        @Param("groupId") groupId: Long?,
+        @Param("groupIds") groupIds: List<Long>,
         pageable: Pageable,
         @Param("sort") sort: String? = null,
         @Param("latitude") latitude: BigDecimal? = null,
         @Param("longitude") longitude: BigDecimal? = null,
         @Param("filterByGeography") filterByGeography: Boolean = false,
         @Param("geographicPlaceIds") geographicPlaceIds: List<Long> = listOf(0L),
+        @Param("filterByGroups") filterByGroups: Boolean = false,
     ): Page<SavedPlaceSearchProjection>
 
     @Query(

@@ -81,6 +81,8 @@ data class SavedPlaceSearchItemResponse(
         nullable = true,
     )
     val shareToken: String?,
+    @field:Schema(description = "선택된 공유 아카이브 소유자 프로필. 최대 3개")
+    val sharedOwnerProfiles: List<SharedPlaceOwnerProfileResponse> = emptyList(),
 ) {
     companion object {
         fun from(view: SavedPlaceSearchItemView): SavedPlaceSearchItemResponse = SavedPlaceSearchItemResponse(
@@ -94,6 +96,7 @@ data class SavedPlaceSearchItemResponse(
             longitude = view.longitude,
             accessType = view.accessType,
             shareToken = view.shareToken,
+            sharedOwnerProfiles = view.sharedOwnerProfiles.map { SharedPlaceOwnerProfileResponse(it.profileImageUrl) },
         )
     }
 }

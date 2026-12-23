@@ -14,13 +14,14 @@ import org.springframework.transaction.annotation.Transactional
 @Component
 class SavedPlaceSearchPersistenceAdapter(
     private val bookmarkRepository: UserPlaceBookmarkJpaRepository,
+    private val ownerProfiles: SharedPlaceOwnerProfiles,
     private val geographicSearch: SavedPlaceGeographicSearch? = null,
 ) : SavedPlaceSearchPort {
     @Transactional(readOnly = true)
     override fun search(
         userId: Long,
         keyword: String,
-        groupId: Long?,
+        groupIds: List<Long>?,
         page: Int,
         size: Int,
         ordering: PlaceOrdering?,
@@ -32,7 +33,8 @@ class SavedPlaceSearchPersistenceAdapter(
         val result = bookmarkRepository.searchSavedPlaces(
             userId = userId,
             pattern = pattern,
-            groupId = groupId,
+            groupIds = groupIds.orEmpty().ifEmpty { listOf(0L) },
+            filterByGroups = groupIds != null,
             pageable = PageRequest.of(page, size),
             sort = ordering?.sort?.name,
             latitude = ordering?.latitude,
@@ -40,6 +42,7 @@ class SavedPlaceSearchPersistenceAdapter(
             filterByGeography = filterByGeography,
             geographicPlaceIds = placeIds,
         )
+        val profiles = ownerProfiles.find(userId, result.content.map { it.id }, groupIds)
         return SavedPlaceSearchPageView(
             items = result.content.map { row ->
                 SavedPlaceSearchItemView(
@@ -53,6 +56,7 @@ class SavedPlaceSearchPersistenceAdapter(
                     longitude = row.longitude,
                     accessType = if (row.shareToken == null) PlaceAccessType.OWNED else PlaceAccessType.SHARED,
                     shareToken = row.shareToken,
+                    sharedOwnerProfiles = profiles[row.id].orEmpty(),
                 )
             },
             groups = bookmarkRepository.findSavedPlaceSearchGroups(

@@ -40,6 +40,8 @@ data class MapPlaceResponse(
         nullable = true,
     )
     val shareToken: String?,
+    @field:Schema(description = "선택된 공유 아카이브 소유자 프로필. 최대 3개")
+    val sharedOwnerProfiles: List<SharedPlaceOwnerProfileResponse> = emptyList(),
 ) {
     companion object {
         fun from(view: MapPlaceView): MapPlaceResponse = MapPlaceResponse(
@@ -56,6 +58,7 @@ data class MapPlaceResponse(
             tags = view.tags,
             accessType = view.accessType,
             shareToken = view.shareToken,
+            sharedOwnerProfiles = view.sharedOwnerProfiles.map { SharedPlaceOwnerProfileResponse(it.profileImageUrl) },
         )
     }
 }
@@ -110,6 +113,8 @@ data class RecentPlaceResponse(
         nullable = true,
     )
     val shareToken: String?,
+    @field:Schema(description = "선택된 공유 아카이브 소유자 프로필. 최대 3개")
+    val sharedOwnerProfiles: List<SharedPlaceOwnerProfileResponse> = emptyList(),
 ) {
     companion object {
         fun from(view: RecentPlaceView): RecentPlaceResponse = RecentPlaceResponse(
@@ -126,6 +131,12 @@ data class RecentPlaceResponse(
             tags = view.tags,
             accessType = view.accessType,
             shareToken = view.shareToken,
+            sharedOwnerProfiles = view.sharedOwnerProfiles.map { SharedPlaceOwnerProfileResponse(it.profileImageUrl) },
         )
     }
 }
+
+data class SharedPlaceOwnerProfileResponse(
+    @field:Schema(description = "소유자의 프로필 이미지 URL. 기본 프로필은 null", nullable = true)
+    val profileImageUrl: String?,
+)

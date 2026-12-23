@@ -7,7 +7,7 @@ fun interface SavedPlaceSearchPort {
     fun search(
         userId: Long,
         keyword: String,
-        groupId: Long?,
+        groupIds: List<Long>?,
         page: Int,
         size: Int,
         ordering: PlaceOrdering?,

@@ -61,6 +61,8 @@ class SavedPlaceSearchMySqlTest {
         assertEquals(1L, search.count("공유태그"))
         assertEquals(emptyMap(), search.groups("공유태그"))
         assertEquals(emptyList(), search.ids("공유태그", groupId = 1))
+        assertEquals(listOf(5L), search.ids("공유태그", groupId = 3))
+        assertEquals(1L, search.count("공유태그", groupId = 3))
         assertEquals(emptyList(), search.ids("공유자메모"))
         assertEquals(listOf(5L), search.ids("내공유메모"))
         jdbc.update("UPDATE group_share_links SET revoked_at = CURRENT_TIMESTAMP(6)")
@@ -161,7 +163,8 @@ private class SearchQueries(private val jdbc: NamedParameterJdbcTemplate) {
 
     private fun parameters(keyword: String, groupId: Long?): Map<String, Any?> = mapOf(
         "userId" to 1L,
-        "groupId" to groupId,
+        "groupIds" to listOf(groupId ?: 0L),
+        "filterByGroups" to (groupId != null),
         "sort" to null,
         "latitude" to null,
         "longitude" to null,

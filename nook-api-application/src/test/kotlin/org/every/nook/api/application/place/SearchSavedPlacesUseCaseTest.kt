@@ -31,10 +31,10 @@ class SearchSavedPlacesUseCaseTest {
             hasNext = false,
         )
         val useCase = SearchSavedPlacesUseCase(
-            SavedPlaceSearchPort { userId, keyword, groupId, page, size, _ ->
+            SavedPlaceSearchPort { userId, keyword, groupIds, page, size, _ ->
                 assertEquals(7, userId)
                 assertEquals("카페", keyword)
-                assertEquals(3, groupId)
+                assertEquals(listOf(3L), groupIds)
                 assertEquals(0, page)
                 assertEquals(20, size)
                 expected
