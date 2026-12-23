@@ -1,0 +1,7 @@
+# Cloudflare Access 로그인은 브라우저에서 admin 호스트 접근 시 수행됩니다.
+
+### 관리자 인증 상태 확인
+GET {{baseUrl}}/api/admin/v1/me
+
+### 최근 완료된 7일의 지도·공유 행동
+GET {{baseUrl}}/api/admin/v1/map-activity?days=7
