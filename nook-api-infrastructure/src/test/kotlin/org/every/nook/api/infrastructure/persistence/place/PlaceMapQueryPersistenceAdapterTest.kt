@@ -18,7 +18,13 @@ class PlaceMapQueryPersistenceAdapterTest {
     private val repository = mock(UserPlaceBookmarkJpaRepository::class.java)
     private val countRepository = mock(RecentPlaceCountJpaRepository::class.java)
     private val sortRepository = mock(RecentPlaceSortJpaRepository::class.java)
-    private val adapter = PlaceMapQueryPersistenceAdapter(repository, countRepository, sortRepository)
+    private val ownerProfiles = mock(SharedPlaceOwnerProfiles::class.java)
+    private val adapter = PlaceMapQueryPersistenceAdapter(
+        repository,
+        countRepository,
+        sortRepository,
+        ownerProfiles = ownerProfiles,
+    )
 
     @Test
     fun `passes selected archives to both database queries`() {

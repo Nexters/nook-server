@@ -174,6 +174,9 @@ class PlaceController(
         @Parameter(description = "NEAREST 필수: 사용자 GPS 경도")
         @RequestParam(required = false)
         longitude: BigDecimal? = null,
+        @Parameter(description = "지도의 내 아카이브 및 공유받은 아카이브 필터. groupId와 함께 지정할 수 없습니다.")
+        @RequestParam(required = false)
+        groupIds: List<Long>?,
     ): ApiResponse<SavedPlaceSearchPageResponse> {
         val result = searchSavedPlacesUseCase(
             SearchSavedPlacesUseCase.Query(
@@ -182,6 +185,7 @@ class PlaceController(
                 page = page,
                 size = size,
                 groupId = groupId,
+                groupIds = groupIds,
                 ordering = sort?.let { PlaceOrdering(it, latitude, longitude) },
             ),
         )

@@ -14,7 +14,8 @@ import kotlin.test.assertFalse
 
 class SavedPlaceSearchPersistenceAdapterTest {
     private val repository = mock(UserPlaceBookmarkJpaRepository::class.java)
-    private val adapter = SavedPlaceSearchPersistenceAdapter(repository)
+    private val ownerProfiles = mock(SharedPlaceOwnerProfiles::class.java)
+    private val adapter = SavedPlaceSearchPersistenceAdapter(repository, ownerProfiles)
 
     @Test
     fun `maps a saved place page and escapes like wildcards`() {
@@ -30,12 +31,19 @@ class SavedPlaceSearchPersistenceAdapterTest {
         `when`(group.name).thenReturn("카페 모음")
         `when`(group.color).thenReturn("MINT")
         `when`(group.matchedPlaceCount).thenReturn(3)
-        `when`(repository.searchSavedPlaces(7, "%100!%!_!!%", 9, pageable)).thenReturn(
+        `when`(repository.searchSavedPlaces(7, "%100!%!_!!%", listOf(9L), pageable, filterByGroups = true)).thenReturn(
             PageImpl(listOf(row), pageable, 3),
         )
         `when`(repository.findSavedPlaceSearchGroups(7, "%100!%!_!!%")).thenReturn(listOf(group))
 
-        val result = adapter.search(userId = 7, keyword = "100%_!", groupId = 9, page = 1, size = 2, ordering = null)
+        val result = adapter.search(
+            userId = 7,
+            keyword = "100%_!",
+            groupIds = listOf(9L),
+            page = 1,
+            size = 2,
+            ordering = null,
+        )
 
         assertEquals(PlaceAccessType.OWNED, result.items.single().accessType)
         assertEquals(null, result.items.single().shareToken)
@@ -51,7 +59,7 @@ class SavedPlaceSearchPersistenceAdapterTest {
         assertEquals(3, result.totalElements)
         assertEquals(2, result.totalPages)
         assertFalse(result.hasNext)
-        verify(repository).searchSavedPlaces(7, "%100!%!_!!%", 9, pageable)
+        verify(repository).searchSavedPlaces(7, "%100!%!_!!%", listOf(9L), pageable, filterByGroups = true)
         verify(repository).findSavedPlaceSearchGroups(7, "%100!%!_!!%")
     }
 
@@ -61,7 +69,7 @@ class SavedPlaceSearchPersistenceAdapterTest {
         `when`(row.name).thenReturn("공유 카페")
         `when`(row.address).thenReturn("서울")
         `when`(row.shareToken).thenReturn("share-token-value")
-        `when`(repository.searchSavedPlaces(7, "%카페%", null, PageRequest.of(0, 20))).thenReturn(
+        `when`(repository.searchSavedPlaces(7, "%카페%", listOf(0L), PageRequest.of(0, 20))).thenReturn(
             PageImpl(listOf(row)),
         )
 
@@ -74,16 +82,16 @@ class SavedPlaceSearchPersistenceAdapterTest {
     @Test
     fun `geographic candidates filter page and facets without replacing requested ordering`() {
         val geography = mock(SavedPlaceGeographicSearch::class.java)
-        val adapter = SavedPlaceSearchPersistenceAdapter(repository, geography)
+        val adapter = SavedPlaceSearchPersistenceAdapter(repository, ownerProfiles, geography)
         val pageable = PageRequest.of(0, 20)
         `when`(geography.findPlaceIds(7, "군자")).thenReturn(emptyList())
-        `when`(repository.searchSavedPlaces(7, "%군자%", null, pageable, "LATEST", null, null, true, listOf(0L)))
+        `when`(repository.searchSavedPlaces(7, "%군자%", listOf(0L), pageable, "LATEST", null, null, true, listOf(0L)))
             .thenReturn(PageImpl(emptyList(), pageable, 0))
 
         val result = adapter.search(7, "군자", null, 0, 20, PlaceOrdering(PlaceSort.LATEST))
 
         assertEquals(0, result.totalElements)
-        verify(repository).searchSavedPlaces(7, "%군자%", null, pageable, "LATEST", null, null, true, listOf(0L))
+        verify(repository).searchSavedPlaces(7, "%군자%", listOf(0L), pageable, "LATEST", null, null, true, listOf(0L))
         verify(repository).findSavedPlaceSearchGroups(7, "%군자%", true, listOf(0L))
     }
 }

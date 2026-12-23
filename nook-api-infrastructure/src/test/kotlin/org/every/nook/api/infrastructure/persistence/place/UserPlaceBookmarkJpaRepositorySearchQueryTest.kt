@@ -14,9 +14,9 @@ class UserPlaceBookmarkJpaRepositorySearchQueryTest {
         ?: error("searchSavedPlaces must declare @Query")
 
     @Test
-    fun `search and count allow places from active shared subscriptions without a group filter`() {
+    fun `search and count allow places from active shared subscriptions within the selected group`() {
         listOf(searchQuery.value, searchQuery.countQuery).forEach { sql ->
-            assertTrue(sql.contains(":groupId IS NULL"))
+            assertTrue(sql.contains("(:filterByGroups = FALSE OR shared_group.id IN (:groupIds))"))
             assertTrue(sql.contains("FROM shared_group_subscriptions subscription"))
             assertTrue(sql.contains("subscription.member_id = upb.user_id"))
             assertTrue(sql.contains("shared_saved_post_place.place_id = p.id"))
@@ -37,7 +37,8 @@ class UserPlaceBookmarkJpaRepositorySearchQueryTest {
     }
 
     private fun String.sharedAccessPredicate(): String = substringAfter(
-        "OR (\n                      :groupId IS NULL",
+        "OR EXISTS (\n                      SELECT 1\n" +
+            "                          FROM shared_group_subscriptions subscription",
     )
         .substringBefore("\n                  )\n              )")
         .replace(Regex("\\s+"), " ")
