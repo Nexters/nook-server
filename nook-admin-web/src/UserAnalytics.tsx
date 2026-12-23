@@ -5,6 +5,7 @@ import TuneIcon from "@mui/icons-material/Tune";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ActivityExplorer, Loading } from "./AnalyticsActivity";
+import { MapActivity } from "./MapActivity";
 import { ActivityTrend, EventComposition, JourneyFunnel, RetentionHeatmap, SaveHistogram } from "./AnalyticsCharts";
 import { kstDate, kstTime, num, pairGrid, shiftDate, useAnalytics, type ActivityScope, type Overview } from "./analyticsUi";
 
@@ -39,6 +40,7 @@ export function UserAnalyticsPage() {
       </Stack>
       {!activeValid ? <Alert severity="warning">오늘까지의 올바른 기준일을 선택해 주세요.</Alert> : active.error ? <Alert severity="error">{active.error}</Alert> : !active.data ? <Loading /> : <ActiveAudience key={`${activeDate}:${revision}`} overview={active.data} />}
     </Box>
+    <MapActivity revision={revision} />
     <Box className="analytics-period-toolbar">
       <Box><Typography variant="h6">기간별 행동</Typography><Typography variant="caption" color="text.secondary">한국 시간(KST) · 아래 그래프에만 적용</Typography></Box>
       <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
