@@ -1,0 +1,23 @@
+### 카카오 로그인
+POST {{baseUrl}}/api/v1/auth/social
+Content-Type: application/json
+
+{
+  "provider": "KAKAO",
+  "accessToken": "replace-with-kakao-access-token"
+}
+
+@accessToken = replace-with-nook-access-token
+
+### 지도 탭 진입
+POST {{baseUrl}}/api/v1/map-activity/events
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "eventId": "e31cd9de-e338-4d6c-8bd7-4b19a7991cac",
+  "name": "MAP_TAB_OPEN",
+  "occurredAt": "{{$isoTimestamp}}",
+  "platform": "IOS",
+  "entryScreen": "archive"
+}
