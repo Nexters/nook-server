@@ -111,6 +111,10 @@ interface GroupJpaRepository : JpaRepository<GroupEntity, Long> {
     @Query("SELECT userGroup FROM GroupEntity userGroup WHERE userGroup.id = :id AND userGroup.userId = :userId")
     fun findByIdAndUserIdForUpdate(id: Long, userId: Long): GroupEntity?
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT g FROM GroupEntity g WHERE g.id = :id")
+    fun findByIdForUpdate(@Param("id") id: Long): GroupEntity?
+
     fun findAllByUserIdAndIdIn(userId: Long, ids: Set<Long>): List<GroupEntity>
 
     fun existsByIdAndUserId(id: Long, userId: Long): Boolean
