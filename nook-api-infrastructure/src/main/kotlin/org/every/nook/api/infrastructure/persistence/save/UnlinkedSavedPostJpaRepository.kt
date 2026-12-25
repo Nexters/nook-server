@@ -19,11 +19,13 @@ interface UnlinkedSavedPostJpaRepository : Repository<UserSavedPostEntity, Long>
 }
 
 // EXISTS predicates keep one row per user/source post even when saved in multiple owned archives.
-internal const val UNLINKED_SAVED_POST_FILTER_SQL = """
+internal const val UNLINKED_SAVED_POST_FROM_SQL = """
     FROM user_saved_posts saved
     INNER JOIN posts source_post ON source_post.id = saved.post_id
-    WHERE saved.user_id = :userId
-      AND saved.deleted_at IS NULL
+"""
+
+internal const val UNLINKED_SAVED_POST_ELIGIBILITY_SQL = """
+    saved.deleted_at IS NULL
       AND EXISTS (
           SELECT 1 FROM group_posts group_post
           INNER JOIN user_groups user_group ON user_group.id = group_post.group_id
@@ -51,4 +53,9 @@ internal const val UNLINKED_SAVED_POST_FILTER_SQL = """
               )
           )
       )
+"""
+
+internal const val UNLINKED_SAVED_POST_FILTER_SQL = """
+    $UNLINKED_SAVED_POST_FROM_SQL
+    WHERE saved.user_id = :userId AND $UNLINKED_SAVED_POST_ELIGIBILITY_SQL
 """
