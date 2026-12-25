@@ -1,0 +1,7 @@
+# 비회원 공개 추천·큐레이션
+
+### 새 추천 세션
+GET {{baseUrl}}/api/public/v1/discover/recommendations
+
+### 활성 큐레이션
+GET {{baseUrl}}/api/public/v1/discover/curations
