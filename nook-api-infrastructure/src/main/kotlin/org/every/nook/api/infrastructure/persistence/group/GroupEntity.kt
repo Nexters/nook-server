@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import org.every.nook.api.application.group.GroupVisibility
 import org.every.nook.api.domain.group.Group
 import org.every.nook.api.domain.group.GroupColor
 import org.every.nook.api.infrastructure.persistence.BaseEntity
@@ -27,6 +28,9 @@ class GroupEntity(
     var color: GroupColor,
     @Column(name = "description", nullable = true, columnDefinition = "TEXT COMMENT '아카이브 소개글'")
     var description: String? = null,
+    @Enumerated(EnumType.STRING)
+    @Column(name = "visibility", nullable = false, length = 16, comment = "아카이브 공개 범위")
+    var visibility: GroupVisibility = GroupVisibility.PUBLIC,
 ) : BaseEntity() {
     @Column(name = "deleted_at", nullable = true)
     var deletedAt: Instant? = null
