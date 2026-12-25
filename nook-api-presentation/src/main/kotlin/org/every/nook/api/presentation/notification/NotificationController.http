@@ -1,0 +1,29 @@
+### 카카오 로그인
+POST {{baseUrl}}/api/v1/auth/social
+Content-Type: application/json
+
+{
+  "provider": "KAKAO",
+  "accessToken": "replace-with-kakao-access-token"
+}
+
+@accessToken = replace-with-nook-access-token
+
+### 알림 이력과 점 배지
+GET {{baseUrl}}/api/v1/me/notifications?size=20
+Authorization: Bearer {{accessToken}}
+
+### 읽음 처리
+PATCH {{baseUrl}}/api/v1/me/notifications/1/read
+Authorization: Bearer {{accessToken}}
+
+### 주간 알림 생성 중단
+PATCH {{baseUrl}}/api/v1/me/notifications/place-connection-preference
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{"enabled": false}
+
+### 알림을 눌렀을 때 현재 미연결 목록
+GET {{baseUrl}}/api/v1/posts/unlinked-places?page=0&size=20
+Authorization: Bearer {{accessToken}}

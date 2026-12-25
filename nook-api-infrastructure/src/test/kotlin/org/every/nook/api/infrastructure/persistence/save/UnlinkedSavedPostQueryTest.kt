@@ -1,15 +1,20 @@
 package org.every.nook.api.infrastructure.persistence.save
 
+import org.every.nook.api.infrastructure.persistence.notification.NotificationPersistenceAdapter
 import org.springframework.data.jpa.repository.Query
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.jdbc.datasource.DriverManagerDataSource
 import java.sql.Connection
+import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class UnlinkedSavedPostQueryTest {
     private lateinit var connection: Connection
@@ -75,6 +80,53 @@ class UnlinkedSavedPostQueryTest {
         assertEquals(1L, count())
         jdbc.execute("UPDATE post_content_parsing_jobs SET status = 'FAILED' WHERE post_id = 108")
         assertEquals(listOf(8L), ids())
+    }
+
+    @Test
+    fun `weekly alerts share eligibility and preserve history and first read time`() {
+        jdbc.execute("CREATE TABLE members (id BIGINT PRIMARY KEY, status VARCHAR(20))")
+        jdbc.execute("INSERT INTO members VALUES (7, 'ACTIVE'), (8, 'WITHDRAWN')")
+        jdbc.execute("CREATE TABLE disabled_weekly_place_notifications (user_id BIGINT PRIMARY KEY)")
+        jdbc.execute(
+            """
+            CREATE TABLE weekly_place_connection_notifications (
+                id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT, notification_date DATE,
+                unlinked_post_count BIGINT, read_at TIMESTAMP, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE (user_id, notification_date)
+            )
+            """,
+        )
+        val adapter = NotificationPersistenceAdapter(jdbc)
+        val firstFriday = LocalDate.parse("2026-12-25")
+        assertTrue(adapter.isPlaceConnectionEnabled(7))
+        adapter.generateWeeklyPlaceConnectionNotifications(firstFriday)
+        assertTrue(adapter.hasUnread(7))
+        assertEquals(emptyList(), adapter.list(8, null, 20))
+        val initial = adapter.list(7, null, 20).single()
+        assertEquals(count(), initial.unlinkedPostCount)
+
+        jdbc.execute("INSERT INTO user_saved_post_places VALUES (1, 900)")
+        adapter.generateWeeklyPlaceConnectionNotifications(firstFriday)
+        assertEquals(initial, adapter.list(7, null, 20).single())
+        val firstRead = Instant.parse("2026-12-25T03:30:00Z")
+        adapter.markRead(8, initial.id, firstRead)
+        assertTrue(adapter.hasUnread(7))
+        adapter.markRead(7, initial.id, firstRead)
+        adapter.markRead(7, initial.id, firstRead.plusSeconds(60))
+        assertFalse(adapter.hasUnread(7))
+
+        adapter.setPlaceConnectionEnabled(7, false)
+        adapter.setPlaceConnectionEnabled(7, false)
+        assertFalse(adapter.isPlaceConnectionEnabled(7))
+        adapter.generateWeeklyPlaceConnectionNotifications(firstFriday.plusWeeks(1))
+        assertEquals(firstRead, adapter.list(7, null, 20).single().readAt)
+
+        adapter.setPlaceConnectionEnabled(7, true)
+        adapter.generateWeeklyPlaceConnectionNotifications(firstFriday.plusWeeks(2))
+        val latest = adapter.list(7, null, 1).single()
+        assertEquals(count(), latest.unlinkedPostCount)
+        assertEquals(initial.id, adapter.list(7, latest.id, 20).single().id)
+        assertTrue(adapter.hasUnread(7))
     }
 
     private fun ids(page: Int = 0, size: Int = 20): List<Long> {
