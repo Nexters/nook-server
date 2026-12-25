@@ -12,6 +12,7 @@ import org.every.nook.api.application.group.GroupVisibility
 import org.every.nook.api.domain.group.Group
 import org.every.nook.api.domain.group.GroupColor
 import org.every.nook.api.infrastructure.persistence.BaseEntity
+import org.hibernate.annotations.ColumnDefault
 import org.hibernate.annotations.SQLRestriction
 import java.time.Instant
 
@@ -29,6 +30,7 @@ class GroupEntity(
     @Column(name = "description", nullable = true, columnDefinition = "TEXT COMMENT '아카이브 소개글'")
     var description: String? = null,
     @Enumerated(EnumType.STRING)
+    @ColumnDefault("'PUBLIC'")
     @Column(name = "visibility", nullable = false, length = 16, comment = "아카이브 공개 범위")
     var visibility: GroupVisibility = GroupVisibility.PUBLIC,
 ) : BaseEntity() {
