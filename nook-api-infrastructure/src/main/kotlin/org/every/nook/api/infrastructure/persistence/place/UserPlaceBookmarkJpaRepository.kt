@@ -213,6 +213,8 @@ interface UserPlaceBookmarkJpaRepository : JpaRepository<UserPlaceBookmarkEntity
                         FROM user_saved_posts thumbnail_saved_post
                         INNER JOIN user_saved_post_places thumbnail_saved_post_place
                             ON thumbnail_saved_post_place.user_saved_post_id = thumbnail_saved_post.id
+                        INNER JOIN posts source ON source.id = thumbnail_saved_post.post_id
+                            AND source.publication_restriction <> 'RIGHTS_BLOCKED'
                         INNER JOIN post_media post_media
                             ON post_media.post_id = thumbnail_saved_post.post_id
                         WHERE thumbnail_saved_post.user_id = upb.user_id

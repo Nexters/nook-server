@@ -14,12 +14,14 @@ class ListGroupPostsUseCase(
     private val analyticsRecorder: UserAnalyticsEventRecorder = UserAnalyticsEventRecorder.NONE,
 ) {
     operator fun invoke(query: Query): GroupPostPage {
-        val result = groupPostQueryPort.findAll(
-            userId = groupReadAccessPort.resolveOwnerId(query.userId, query.groupId) ?: throw GroupNotFoundException(),
-            groupId = query.groupId,
-            page = query.page,
-            size = query.size,
-        ) ?: throw GroupNotFoundException()
+        val owner = groupReadAccessPort.resolveOwnerId(query.userId, query.groupId) ?: throw GroupNotFoundException()
+        val result = (
+            if (owner == query.userId) {
+                groupPostQueryPort.findAll(owner, query.groupId, query.page, query.size)
+            } else {
+                groupPostQueryPort.findShared(owner, query.groupId, query.page, query.size)
+            }
+            ) ?: throw GroupNotFoundException()
         if (query.page == 0) {
             analyticsRecorder.record(
                 UserAnalyticsRecord(

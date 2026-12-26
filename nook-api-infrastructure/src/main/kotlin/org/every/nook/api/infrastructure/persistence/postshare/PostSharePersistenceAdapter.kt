@@ -10,6 +10,8 @@ import org.every.nook.api.application.post.share.PostSharePort
 import org.every.nook.api.application.post.share.PostShareSnapshot
 import org.every.nook.api.application.post.share.PostShareView
 import org.every.nook.api.application.post.share.SavePostShareResult
+import org.every.nook.api.infrastructure.persistence.post.PostJpaRepository
+import org.every.nook.api.infrastructure.persistence.save.UserSavedPostEntity
 import org.every.nook.api.infrastructure.persistence.save.UserSavedPostJpaRepository
 import org.every.nook.api.infrastructure.persistence.save.UserSavedPostLockJpaRepository
 import org.springframework.stereotype.Component
@@ -19,6 +21,7 @@ import java.time.Clock
 
 @Component
 class PostSharePersistenceAdapter(
+    private val posts: PostJpaRepository,
     private val links: PostShareLinkJpaRepository,
     private val savedPosts: UserSavedPostJpaRepository,
     private val savedPostLocks: UserSavedPostLockJpaRepository,
@@ -29,7 +32,7 @@ class PostSharePersistenceAdapter(
 ) : PostSharePort {
     @Transactional
     override fun issue(ownerId: Long, savedPostId: Long): PostShareLink {
-        val saved = savedPostLocks.findByIdAndUserIdForUpdate(savedPostId, ownerId) ?: throw PostNotFoundException()
+        val saved = lockShareSource(ownerId, savedPostId)
         val detail = findDetail(ownerId, savedPostId)
         if (detail.processingStatus != PostProcessingStatusView.COMPLETED) {
             throw PostShareException(PostShareError.NOT_READY)
@@ -52,6 +55,9 @@ class PostSharePersistenceAdapter(
     @Transactional(readOnly = true)
     override fun find(token: String, viewerId: Long?): PostShareView {
         val link = findLink(token)
+        if (posts.findById(link.sourcePostId).orElse(null)?.publiclyVisible != true) {
+            throw PostShareException(PostShareError.EXPIRED)
+        }
         requirePostShareSource(link, savedPosts.findById(link.sourceSavedPostId).orElse(null))
         val viewerSaved = viewerId?.let { savedPosts.findByUserIdAndPostId(it, link.sourcePostId) }
         return PostShareView(readSnapshot(link), link.capturedAt, viewerSaved?.id)
@@ -62,6 +68,17 @@ class PostSharePersistenceAdapter(
         val link = findLink(token)
         return copy.save(userId, link, readSnapshot(link), groupIds)
     }
+
+    private fun lockShareSource(ownerId: Long, savedPostId: Long): UserSavedPostEntity {
+        val source = findOwnedSource(ownerId, savedPostId)
+        if (posts.findByIdForUpdate(source.postId)?.publiclyVisible != true) {
+            throw PostShareException(PostShareError.NOT_READY)
+        }
+        return savedPostLocks.findByIdAndUserIdForUpdate(savedPostId, ownerId) ?: throw PostNotFoundException()
+    }
+
+    private fun findOwnedSource(ownerId: Long, savedPostId: Long): UserSavedPostEntity =
+        savedPosts.findByIdAndUserId(savedPostId, ownerId) ?: throw PostNotFoundException()
 
     private fun findLink(token: String): PostShareLinkEntity {
         if (!PostShareTokens.valid(token)) throw PostShareException(PostShareError.NOT_FOUND)

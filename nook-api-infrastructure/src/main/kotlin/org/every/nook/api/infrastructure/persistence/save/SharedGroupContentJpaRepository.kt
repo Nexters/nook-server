@@ -12,6 +12,7 @@ interface SharedGroupContentJpaRepository : JpaRepository<UserSavedPostEntity, L
                 SELECT 1
                 FROM group_posts group_post
                 INNER JOIN user_saved_posts saved_post ON saved_post.id = group_post.user_saved_post_id
+                INNER JOIN posts source ON source.id = saved_post.post_id AND source.publication_restriction = 'NONE'
                 INNER JOIN user_saved_post_places saved_post_place
                     ON saved_post_place.user_saved_post_id = saved_post.id
                 WHERE saved_post.user_id = :userId
@@ -30,6 +31,10 @@ interface SharedGroupContentJpaRepository : JpaRepository<UserSavedPostEntity, L
             SELECT savedPost
             FROM UserSavedPostEntity savedPost
             WHERE savedPost.userId = :userId
+              AND EXISTS (
+                  SELECT post.id FROM PostEntity post
+                  WHERE post.id = savedPost.postId AND post.publicationRestriction = 'NONE'
+              )
               AND savedPost.id IN (
                   SELECT groupPost.userSavedPostId
                   FROM GroupPostEntity groupPost

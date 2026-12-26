@@ -130,7 +130,7 @@ internal const val DISCOVER_ELIGIBILITY = """
         FROM user_saved_posts saved
         JOIN members member ON member.id = saved.user_id AND member.status = 'ACTIVE'
         JOIN posts source ON source.id = saved.post_id AND source.source_type = 'INSTAGRAM'
-                         AND source.processing_disposition = 'OPEN'
+                         AND source.processing_disposition = 'OPEN' AND source.publication_restriction = 'NONE'
         WHERE saved.deleted_at IS NULL AND EXISTS (
             SELECT 1 FROM group_posts gp
             JOIN user_groups g ON g.id = gp.group_id AND g.user_id = saved.user_id

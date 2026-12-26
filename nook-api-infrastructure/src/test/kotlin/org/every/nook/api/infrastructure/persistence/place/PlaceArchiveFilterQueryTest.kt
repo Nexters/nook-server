@@ -291,6 +291,7 @@ class PlaceArchiveFilterQueryTest {
                 "org.every.nook.api.infrastructure.persistence.place.PlaceArchiveFilterQueryTest.jsonContains" """,
             """CREATE ALIAS JSON_QUOTE FOR
                 "org.every.nook.api.infrastructure.persistence.place.PlaceArchiveFilterQueryTest.jsonQuote" """,
+            "CREATE TABLE posts (id BIGINT, publication_restriction VARCHAR(20))",
             """CREATE TABLE post_media (post_id BIGINT, media_url VARCHAR(100), media_type VARCHAR(20),
                 display_order INT)""",
             "CREATE TABLE place_tag_catalogs (enabled BOOLEAN, display_name VARCHAR(100), tag_code VARCHAR(30))",

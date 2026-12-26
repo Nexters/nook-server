@@ -41,7 +41,9 @@ class PostShareCopyAdapter(
         groupIds.sorted().forEach { groupId ->
             groups.findByIdAndUserIdForUpdate(groupId, userId) ?: throw GroupNotFoundException()
         }
-        posts.findByIdForUpdate(link.sourcePostId) ?: throw PostShareException(PostShareError.EXPIRED)
+        if (posts.findByIdForUpdate(link.sourcePostId)?.publiclyVisible != true) {
+            throw PostShareException(PostShareError.EXPIRED)
+        }
         requirePostShareSource(link, savedPostLocks.findByIdForUpdate(link.sourceSavedPostId))
         val restored = savedPosts.restoreByUserIdAndPostId(userId, link.sourcePostId) > 0
         val existing = savedPostLocks.findByUserIdAndPostIdForUpdate(userId, link.sourcePostId)

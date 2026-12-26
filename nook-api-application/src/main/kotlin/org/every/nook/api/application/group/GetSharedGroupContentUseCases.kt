@@ -13,7 +13,7 @@ import org.every.nook.api.application.post.port.SavedPostQueryPort
 class ListSharedGroupPostsUseCase(private val sharePort: GroupSharePort, private val queryPort: GroupPostQueryPort) {
     operator fun invoke(token: String, page: Int, size: Int): GroupPostPage {
         val access = sharePort.resolveActive(token)
-        return queryPort.findAll(access.ownerId, access.groupId, page, size)
+        return queryPort.findShared(access.ownerId, access.groupId, page, size)
             ?: throw SharedResourceNotFoundException()
     }
 }

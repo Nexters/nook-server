@@ -13,6 +13,7 @@ import org.every.nook.api.application.group.port.GroupSharePort
 import org.every.nook.api.application.group.resolveActive
 import org.every.nook.api.infrastructure.persistence.member.MemberJpaRepository
 import org.every.nook.api.infrastructure.persistence.place.SharedPlaceBookmarkSyncJpaRepository
+import org.every.nook.api.infrastructure.persistence.post.PostJpaRepository
 import org.every.nook.api.infrastructure.persistence.save.SharedGroupContentJpaRepository
 import org.every.nook.api.infrastructure.persistence.save.UserSavedPostJpaRepository
 import org.springframework.stereotype.Component
@@ -28,6 +29,7 @@ class GroupSharePersistenceAdapter(
     private val groupPostRepository: GroupPostJpaRepository,
     private val savedPostRepository: UserSavedPostJpaRepository,
     private val sharedContentRepository: SharedGroupContentJpaRepository,
+    private val posts: PostJpaRepository,
     private val memberRepository: MemberJpaRepository,
     private val bookmarkRepository: SharedPlaceBookmarkSyncJpaRepository,
     private val clock: Clock = Clock.systemUTC(),
@@ -144,7 +146,8 @@ class GroupSharePersistenceAdapter(
 
     @Transactional(readOnly = true)
     override fun containsPost(access: SharedGroupAccess, savedPostId: Long): Boolean =
-        savedPostRepository.findByIdAndUserId(savedPostId, access.ownerId) != null &&
+        savedPostRepository.findByIdAndUserId(savedPostId, access.ownerId)
+            ?.let { posts.findById(it.postId).orElse(null)?.publiclyVisible } == true &&
             groupPostRepository.existsByGroupIdAndUserSavedPostId(access.groupId, savedPostId)
 
     @Transactional(readOnly = true)

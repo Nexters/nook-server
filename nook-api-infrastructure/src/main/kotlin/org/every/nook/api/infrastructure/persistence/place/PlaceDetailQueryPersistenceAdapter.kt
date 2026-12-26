@@ -89,7 +89,7 @@ class PlaceDetailQueryPersistenceAdapter(
             memo = bookmark?.memo,
             posts = PlacePostPageView(
                 items = savedPosts.content.mapNotNull { savedPost ->
-                    postsById[savedPost.postId]?.toView(
+                    postsById[savedPost.postId]?.takeUnless(PostEntity::rightsBlocked)?.toView(
                         savedPost = savedPost,
                         representativeMedia = representativeMediaByPostId[savedPost.postId],
                         groups = groupsBySavedPostId[requireNotNull(savedPost.id)].orEmpty(),

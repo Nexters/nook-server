@@ -23,6 +23,7 @@ data class SavedPostSummary(
     val processingStatus: PostProcessingStatusView = PostProcessingStatusView.COMPLETED,
     val processingStage: PostProcessingStageView? = null,
     val processingPercent: Int = 100,
+    val unavailable: Boolean = false,
 )
 
 data class SavedPostDetail(
@@ -43,6 +44,7 @@ data class SavedPostDetail(
     val processingStatus: PostProcessingStatusView = PostProcessingStatusView.COMPLETED,
     val processingStage: PostProcessingStageView? = null,
     val processingPercent: Int = 100,
+    val unavailable: Boolean = false,
 )
 
 data class SavedPostGroup(val id: Long, val name: String, val color: String)

@@ -61,6 +61,8 @@ data class SavedPostSummaryResponse(
     val processingStage: PostProcessingStageView?,
     @field:Schema(description = "게시물 처리 진행률. 0부터 100 사이의 정수입니다.")
     val processingPercent: Int,
+    @field:Schema(description = "권리자 차단으로 기존 저장본에 안내만 표시하는지 여부")
+    val unavailable: Boolean = false,
 ) {
     companion object {
         fun from(result: SavedPostSummary): SavedPostSummaryResponse = SavedPostSummaryResponse(
@@ -73,6 +75,7 @@ data class SavedPostSummaryResponse(
             processingStatus = result.processingStatus,
             processingStage = result.processingStage,
             processingPercent = result.processingPercent,
+            unavailable = result.unavailable,
         )
     }
 }
@@ -112,6 +115,8 @@ data class SavedPostDetailResponse(
     val processingStage: PostProcessingStageView?,
     @field:Schema(description = "게시물 처리 진행률. 0부터 100 사이의 정수입니다.")
     val processingPercent: Int,
+    @field:Schema(description = "권리자 차단으로 기존 저장본에 안내만 표시하는지 여부")
+    val unavailable: Boolean = false,
 ) {
     companion object {
         fun from(result: SavedPostDetail): SavedPostDetailResponse = SavedPostDetailResponse(
@@ -132,6 +137,7 @@ data class SavedPostDetailResponse(
             processingStatus = result.processingStatus,
             processingStage = result.processingStage,
             processingPercent = result.processingPercent,
+            unavailable = result.unavailable,
         )
     }
 }

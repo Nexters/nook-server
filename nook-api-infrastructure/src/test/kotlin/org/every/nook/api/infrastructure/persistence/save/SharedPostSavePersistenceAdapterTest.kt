@@ -20,7 +20,7 @@ class SharedPostSavePersistenceAdapterTest {
         `when`(f.details.findDetail(7, 11)).thenReturn(
             f.detail.copy(processingStatus = PostProcessingStatusView.PENDING),
         )
-        SharedPostSavePersistenceAdapter(f.saved, f.places, f.groupPosts, f.bookmarks, f.details)
+        SharedPostSavePersistenceAdapter(f.saved, f.places, f.groupPosts, f.bookmarks, f.details, f.posts)
             .save(8, 11, setOf(9))
         kotlin.test.assertFalse(recipient.placeLinksFrozen)
     }
@@ -32,7 +32,8 @@ class SharedPostSavePersistenceAdapterTest {
         `when`(f.saved.save(any(UserSavedPostEntity::class.java))).thenReturn(recipient)
         `when`(f.places.findAllByUserSavedPostIdOrderBySequenceAsc(11))
             .thenReturn(listOf(UserSavedPostPlaceEntity(11, 99, 5)))
-        SharedPostSavePersistenceAdapter(f.saved, f.places, f.groupPosts, f.bookmarks, f.details).save(8, 11, setOf(9))
+        SharedPostSavePersistenceAdapter(f.saved, f.places, f.groupPosts, f.bookmarks, f.details, f.posts)
+            .save(8, 11, setOf(9))
         val copied = mockingDetails(f.places).invocations.single { it.method.name == "saveAll" }
             .getArgument<List<UserSavedPostPlaceEntity>>(0)
         assertEquals(listOf(99L), copied.map { it.placeId })
