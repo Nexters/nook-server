@@ -9,6 +9,7 @@ import org.every.nook.api.application.place.PlaceThumbnailParsingStatusView
 import org.every.nook.api.application.place.snapshot
 import org.every.nook.api.application.post.model.PlaceParsingFailureReasonView
 import org.every.nook.api.application.post.model.PlaceParsingStatusView
+import org.every.nook.api.application.post.model.PostProcessingStatusView
 import org.every.nook.api.application.post.model.PostProcessingView
 import org.every.nook.api.application.post.model.SavedPostDetail
 import org.every.nook.api.application.post.model.SavedPostGroup
@@ -83,7 +84,14 @@ class SavedPostQueryPersistenceAdapter(
     }
 
     @Transactional(readOnly = true)
-    override fun findAll(userId: Long, groupId: Long, page: Int, size: Int): GroupPostPage? {
+    override fun findAll(userId: Long, groupId: Long, page: Int, size: Int): GroupPostPage? =
+        findGroupPosts(userId, groupId, page, size, shared = false)
+
+    @Transactional(readOnly = true)
+    override fun findShared(userId: Long, groupId: Long, page: Int, size: Int): GroupPostPage? =
+        findGroupPosts(userId, groupId, page, size, shared = true)
+
+    private fun findGroupPosts(userId: Long, groupId: Long, page: Int, size: Int, shared: Boolean): GroupPostPage? {
         val group = groupRepository.findByIdAndUserId(groupId, userId) ?: return null
         val owner = memberRepository.findById(group.userId).orElse(null) ?: return null
         val pageable = PageRequest.of(
@@ -91,7 +99,7 @@ class SavedPostQueryPersistenceAdapter(
             size,
             Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")),
         )
-        val savedPosts = savedPostRepository.findAllByUserIdAndGroupId(userId, groupId, pageable)
+        val savedPosts = savedPostRepository.findAllByUserIdAndGroupId(userId, groupId, pageable, shared)
         val savedPostPage = savedPosts.toPage(usePlaceThumbnail = false)
         val savedPostIds = savedPosts.content.mapNotNull(UserSavedPostEntity::id)
         val placeCountsBySavedPostId = if (savedPostIds.isEmpty()) {
@@ -108,7 +116,8 @@ class SavedPostQueryPersistenceAdapter(
             items = savedPostPage.items.map { post ->
                 GroupPostSummary(
                     post = post,
-                    placeCount = placeCountsBySavedPostId.getOrDefault(post.postId, 0).toLong(),
+                    placeCount = placeCountsBySavedPostId.getOrDefault(post.postId, 0).toLong()
+                        .takeUnless { post.unavailable } ?: 0L,
                 )
             },
             page = savedPostPage.page,
@@ -128,7 +137,7 @@ class SavedPostQueryPersistenceAdapter(
         } else {
             postRepository.findAllById(sourcePostIds).associateBy { requireNotNull(it.id) }
         }
-        val firstMediaByPostId = findFirstMediaByPostId(sourcePostIds)
+        val firstMediaByPostId = mediaRepository.findFirstMediaByPostId(sourcePostIds)
         val savedPostPlaces = savedPostPlaceRepository.findSavedPostPlaces(savedPostIds)
         val savedPostIdsWithPlaces = savedPostPlaces.mapTo(mutableSetOf()) { it.userSavedPostId }
         val firstPlaceThumbnailBySavedPostId = if (usePlaceThumbnail) {
@@ -183,6 +192,19 @@ class SavedPostQueryPersistenceAdapter(
     override fun findDetail(userId: Long, postId: Long): SavedPostDetail? {
         val savedPost = savedPostRepository.findByIdAndUserId(postId, userId) ?: return null
         val sourcePost = postRepository.findById(savedPost.postId).orElse(null) ?: return null
+        return if (sourcePost.rightsBlocked) {
+            unavailableDetail(savedPost, findGroups(userId, listOf(postId)).getValue(postId))
+        } else {
+            readDetail(userId, postId, savedPost, sourcePost)
+        }
+    }
+
+    private fun readDetail(
+        userId: Long,
+        postId: Long,
+        savedPost: UserSavedPostEntity,
+        sourcePost: PostEntity,
+    ): SavedPostDetail {
         val media = mediaRepository
             .findAllByPostIdInOrderByPostIdAscSequenceAsc(listOf(savedPost.postId))
             .map { it.toView() }
@@ -241,51 +263,6 @@ class SavedPostQueryPersistenceAdapter(
         )
     }
 
-    private fun List<UserSavedPostPlaceEntity>.toSavedPostPlaces(
-        placesById: Map<Long, PlaceEntity>,
-        bookmarkedPlaceIds: Set<Long>,
-        memoByPlaceId: Map<Long, String>,
-        tagCatalog: PlaceTagCatalogSnapshot,
-    ): List<SavedPostPlace> = mapNotNull { postPlace ->
-        placesById[postPlace.placeId]?.let { place ->
-            SavedPostPlace(
-                id = requireNotNull(place.id),
-                provider = place.provider,
-                externalPlaceId = place.externalPlaceId,
-                name = place.name,
-                address = place.address,
-                latitude = place.latitude,
-                longitude = place.longitude,
-                category = place.category,
-                phoneNumber = place.phoneNumber,
-                thumbnailUrl = place.thumbnailUrl,
-                tags = tagCatalog.displayNames(place.representativeTags),
-                bookmarked = postPlace.placeId in bookmarkedPlaceIds,
-                memo = memoByPlaceId[postPlace.placeId],
-                thumbnailParsingStatus = PlaceThumbnailParsingStatusView.from(
-                    place.effectiveThumbnailParsingStatus(),
-                ),
-                sequence = postPlace.sequence,
-            )
-        }
-    }
-
-    private fun PostEntity.toSummary(
-        savedPost: UserSavedPostEntity,
-        representativeMedia: SavedPostMedia?,
-        processing: PostProcessingView,
-    ): SavedPostSummary = SavedPostSummary(
-        postId = requireNotNull(savedPost.id),
-        title = title,
-        authorIdentifier = authorIdentifier,
-        representativeMedia = representativeMedia,
-        memo = savedPost.memo,
-        savedAt = savedPost.createdAt,
-        processingStatus = processing.status,
-        processingStage = processing.stage,
-        processingPercent = processing.processingPercent,
-    )
-
     private fun findGroups(userId: Long, savedPostIds: List<Long>): Map<Long, List<SavedPostGroup>> {
         if (savedPostIds.isEmpty()) {
             return emptyMap()
@@ -314,16 +291,6 @@ class SavedPostQueryPersistenceAdapter(
             }
         }
     }
-
-    private fun findFirstMediaByPostId(sourcePostIds: List<Long>): Map<Long, SavedPostMedia> =
-        if (sourcePostIds.isEmpty()) {
-            emptyMap()
-        } else {
-            mediaRepository
-                .findAllByPostIdInOrderByPostIdAscSequenceAsc(sourcePostIds)
-                .groupBy(PostMediaEntity::postId)
-                .mapValues { (_, media) -> media.first().toView() }
-        }
 
     private fun findFirstPlaceThumbnailBySavedPostId(
         savedPostPlaces: List<UserSavedPostPlaceEntity>,
@@ -382,3 +349,78 @@ private fun UserSavedPostPlaceJpaRepository.findSavedPostPlaces(
 } else {
     findAllByUserSavedPostIdInOrderByUserSavedPostIdAscSequenceAsc(savedPostIds)
 }
+
+private const val UNAVAILABLE_TITLE = "이용할 수 없는 게시물이에요"
+
+private fun unavailableDetail(savedPost: UserSavedPostEntity, groups: List<SavedPostGroup>) = SavedPostDetail(
+    postId = requireNotNull(savedPost.id),
+    title = UNAVAILABLE_TITLE,
+    body = null,
+    authorIdentifier = null,
+    canonicalUrl = "",
+    publishedAt = null,
+    media = emptyList(),
+    hashtags = emptyList(),
+    memo = null,
+    savedAt = savedPost.createdAt,
+    groups = groups,
+    placeParsingStatus = PlaceParsingStatusView.from(PlaceParsingStatus.COMPLETED),
+    placeParsingFailureReason = null,
+    places = emptyList(),
+    unavailable = true,
+)
+
+private fun List<UserSavedPostPlaceEntity>.toSavedPostPlaces(
+    placesById: Map<Long, PlaceEntity>,
+    bookmarkedPlaceIds: Set<Long>,
+    memoByPlaceId: Map<Long, String>,
+    tagCatalog: PlaceTagCatalogSnapshot,
+): List<SavedPostPlace> = mapNotNull { postPlace ->
+    placesById[postPlace.placeId]?.let { place ->
+        SavedPostPlace(
+            id = requireNotNull(place.id),
+            provider = place.provider,
+            externalPlaceId = place.externalPlaceId,
+            name = place.name,
+            address = place.address,
+            latitude = place.latitude,
+            longitude = place.longitude,
+            category = place.category,
+            phoneNumber = place.phoneNumber,
+            thumbnailUrl = place.thumbnailUrl,
+            tags = tagCatalog.displayNames(place.representativeTags),
+            bookmarked = postPlace.placeId in bookmarkedPlaceIds,
+            memo = memoByPlaceId[postPlace.placeId],
+            thumbnailParsingStatus = PlaceThumbnailParsingStatusView.from(
+                place.effectiveThumbnailParsingStatus(),
+            ),
+            sequence = postPlace.sequence,
+        )
+    }
+}
+
+private fun PostEntity.toSummary(
+    savedPost: UserSavedPostEntity,
+    representativeMedia: SavedPostMedia?,
+    processing: PostProcessingView,
+): SavedPostSummary = SavedPostSummary(
+    postId = requireNotNull(savedPost.id),
+    title = if (rightsBlocked) UNAVAILABLE_TITLE else title,
+    authorIdentifier = authorIdentifier.takeUnless { rightsBlocked },
+    representativeMedia = representativeMedia.takeUnless { rightsBlocked },
+    memo = savedPost.memo.takeUnless { rightsBlocked },
+    savedAt = savedPost.createdAt,
+    processingStatus = if (rightsBlocked) PostProcessingStatusView.COMPLETED else processing.status,
+    processingStage = processing.stage.takeUnless { rightsBlocked },
+    processingPercent = if (rightsBlocked) 100 else processing.processingPercent,
+    unavailable = rightsBlocked,
+)
+
+private fun PostMediaJpaRepository.findFirstMediaByPostId(sourcePostIds: List<Long>): Map<Long, SavedPostMedia> =
+    if (sourcePostIds.isEmpty()) {
+        emptyMap()
+    } else {
+        findAllByPostIdInOrderByPostIdAscSequenceAsc(sourcePostIds)
+            .groupBy(PostMediaEntity::postId)
+            .mapValues { (_, media) -> media.first().toView() }
+    }

@@ -105,6 +105,23 @@ class PostEntity(
     var processingDispositionChangedAt: Instant? = null
         protected set
 
+    @Column(
+        name = "publication_restriction",
+        nullable = false,
+        length = 20,
+        insertable = false,
+        updatable = false,
+        columnDefinition = "VARCHAR(20) DEFAULT 'NONE' COMMENT '게시물 공개 제한 상태'",
+    )
+    var publicationRestriction: String = "NONE"
+        protected set
+
+    val publiclyVisible: Boolean
+        get() = publicationRestriction == "NONE"
+
+    val rightsBlocked: Boolean
+        get() = publicationRestriction == "RIGHTS_BLOCKED"
+
     fun updateContent(post: Post) {
         if (contentManuallyOverridden) return
         authorIdentifier = post.authorIdentifier

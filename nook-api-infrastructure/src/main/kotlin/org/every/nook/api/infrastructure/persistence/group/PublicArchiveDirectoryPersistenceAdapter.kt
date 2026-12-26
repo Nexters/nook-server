@@ -116,7 +116,7 @@ class PublicArchiveDirectoryPersistenceAdapter(private val jdbc: JdbcTemplate) :
             FROM user_groups g
             JOIN group_posts gp ON gp.group_id = g.id AND gp.deleted_at IS NULL
             JOIN user_saved_posts sp ON sp.id = gp.user_saved_post_id AND sp.user_id = g.user_id AND sp.deleted_at IS NULL
-            JOIN posts p ON p.id = sp.post_id AND p.processing_disposition = 'OPEN'
+            JOIN posts p ON p.id = sp.post_id AND p.processing_disposition = 'OPEN' AND p.publication_restriction = 'NONE'
         """
         const val PUBLIC_ARCHIVE_POSTS = "$POST_JOINS WHERE $PUBLIC_ARCHIVE"
         const val PUBLIC_ARCHIVE_PLACES = """

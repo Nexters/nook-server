@@ -24,6 +24,11 @@ class DiscoverReadPersistenceAdapterTest {
             assertNull(adapter.post(12))
             assertNull(adapter.post(13))
 
+            jdbc.update("UPDATE posts SET publication_restriction = 'PUBLIC_RESTRICTED' WHERE id = 11")
+            assertEquals(emptyList(), adapter.candidates())
+            assertNull(adapter.post(11))
+            jdbc.update("UPDATE posts SET publication_restriction = 'NONE' WHERE id = 11")
+
             jdbc.update("UPDATE user_groups SET visibility = 'PRIVATE' WHERE id = 1")
             assertEquals(emptyList(), adapter.cards(listOf(11L)))
             assertNull(adapter.post(11))
@@ -43,7 +48,7 @@ class DiscoverReadPersistenceAdapterTest {
             )""",
             """CREATE TABLE posts (
                 id BIGINT, title VARCHAR(40), body VARCHAR(200), author_identifier VARCHAR(40),
-                source_type VARCHAR(20), processing_disposition VARCHAR(20)
+                source_type VARCHAR(20), publication_restriction VARCHAR(20) DEFAULT 'NONE', processing_disposition VARCHAR(20)
             )""",
             "CREATE TABLE user_saved_post_places (user_saved_post_id BIGINT, place_id BIGINT, display_order INT)",
             "CREATE TABLE places (id BIGINT, name VARCHAR(50), city VARCHAR(50))",
@@ -59,7 +64,7 @@ class DiscoverReadPersistenceAdapterTest {
                 (1, 7, 11, NULL, CURRENT_TIMESTAMP), (2, 8, 11, NULL, CURRENT_TIMESTAMP),
                 (3, 9, 11, NULL, CURRENT_TIMESTAMP), (4, 7, 12, NULL, CURRENT_TIMESTAMP),
                 (5, 8, 13, NULL, CURRENT_TIMESTAMP)""",
-            """INSERT INTO posts VALUES
+            """INSERT INTO posts (id, title, body, author_identifier, source_type, processing_disposition) VALUES
                 (11, 'public', NULL, 'original', 'INSTAGRAM', 'OPEN'),
                 (12, 'unavailable', NULL, 'original', 'INSTAGRAM', 'UNPROCESSABLE'),
                 (13, 'private', NULL, 'original', 'INSTAGRAM', 'OPEN')""",

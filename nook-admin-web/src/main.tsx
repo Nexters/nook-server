@@ -21,6 +21,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Admin, CustomRoutes, Datagrid, DateField, FunctionField, Layout, List, Menu, Resource, SelectInput, Show, SimpleShowLayout, TextField as RaTextField, TextInput, TopToolbar, type DataProvider, type LayoutProps, useNotify, useRecordContext, useRefresh } from "react-admin";
 import { createRoot } from "react-dom/client";
 import { Route } from "react-router-dom";
+import { PostPublicationRestriction } from "./PostPublicationRestriction";
 import { PostPlaceResults, type UnresolvedPlaceResult } from "./PostPlaceResults";
 import { PostManagementList, PostProcessingDetail } from "./PostProcessing";
 import { LegacyParsingPipelineRedirect } from "./ParsingPipeline";
@@ -150,7 +151,17 @@ function PhotoGallery({ urls, name }: { urls: string[]; name: string }) {
 function PostList() { return <PostManagementList allPosts={<AllPostList />} />; }
 function AllPostList() { return <List filters={[<TextInput key="query" source="query" label="제목·URL 검색" alwaysOn />]}><Datagrid rowClick="show" bulkActionButtons={false}><RaTextField source="id" label="ID" sx={{ fontFamily: '"Roboto Mono", monospace', color: "text.secondary" }} /><FunctionField label="제목" render={(record: PostDetail) => <SparkleTitle post={record} />} /><FunctionField label="저장한 회원" sortable={false} render={(record: PostDetail) => <SavedUsersInline users={record.savedUsers} />} /><FunctionField label="본문 파싱" render={(record: { contentParsingStatus?: string }) => <StatusChip value={record.contentParsingStatus} />} /><FunctionField label="장소 파싱" render={(record: { placeParsingStatus?: string; placeParsingOutcome?: string }) => <StatusChip value={record.placeParsingStatus === "COMPLETED" ? record.placeParsingOutcome ?? record.placeParsingStatus : record.placeParsingStatus} />} /><RaTextField source="placeCount" label="장소 수" /><RaTextField source="savedUserCount" label="저장 사용자" /><FunctionField label="검수" render={(record: { mappingReviewed: boolean }) => <StatusChip value={record.mappingReviewed ? "완료" : "미검수"} />} /><FunctionField label="작업" sortable={false} render={(record: PostDetail) => <RegenerateTitleButton post={record} compact />} /><DateField source="createdAt" label="생성일" showTime /></Datagrid></List>; }
 function PostShow() { return <Show actions={<PostActions />}><SimpleShowLayout><PostPanel /></SimpleShowLayout></Show>; }
-function PostActions() { const record = useRecordContext<PostDetail>(); return <TopToolbar>{record && <Button href={`#/posts/${record.id}/processing`} startIcon={<AccountTreeIcon />}>처리 상태·실패 원인</Button>}{record && <Button href={record.canonicalUrl} target="_blank" endIcon={<OpenInNewIcon />}>원문 열기</Button>}</TopToolbar>; }
+function PostActions() {
+  const record = useRecordContext<PostDetail>();
+  if (!record) return null;
+  const instagramPostId = /^https?:\/\/(?:www\.)?instagram\.com\/(?:p|reel|tv)\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i
+    .exec(record.canonicalUrl)?.[1];
+  return <TopToolbar>
+    <Button href={`#/posts/${record.id}/processing`} startIcon={<AccountTreeIcon />}>처리 상태·실패 원인</Button>
+    {instagramPostId && <PostPublicationRestriction instagramPostId={instagramPostId} />}
+    <Button href={record.canonicalUrl} target="_blank" endIcon={<OpenInNewIcon />}>원문 열기</Button>
+  </TopToolbar>;
+}
 
 function PostPanel() {
   const record = useRecordContext<PostDetail>(); const [open, setOpen] = useState(false); const [editing, setEditing] = useState(false); if (!record?.places) return null;

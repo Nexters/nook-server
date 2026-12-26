@@ -27,12 +27,17 @@ interface UserSavedPostJpaRepository : JpaRepository<UserSavedPostEntity, Long> 
                   FROM GroupPostEntity groupPost
                   WHERE groupPost.groupId = :groupId
               )
+              AND (:shared = false OR EXISTS (
+                  SELECT post.id FROM PostEntity post
+                  WHERE post.id = savedPost.postId AND post.publicationRestriction = 'NONE'
+              ))
         """,
     )
     fun findAllByUserIdAndGroupId(
         @Param("userId") userId: Long,
         @Param("groupId") groupId: Long,
         pageable: Pageable,
+        @Param("shared") shared: Boolean = false,
     ): Page<UserSavedPostEntity>
 
     @Query(

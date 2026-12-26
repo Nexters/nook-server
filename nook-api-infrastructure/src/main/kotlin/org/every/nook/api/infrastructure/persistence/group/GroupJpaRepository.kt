@@ -91,6 +91,7 @@ interface GroupJpaRepository : JpaRepository<GroupEntity, Long> {
                       AND group_post.deleted_at IS NULL
                       AND saved_post.deleted_at IS NULL
                       AND saved_post.user_id = :userId
+                      AND post.publication_restriction = 'NONE'
                       AND earlier_media.id IS NULL
                 ) thumbnail_candidate
                 WHERE thumbnail_candidate.post_media_url IS NOT NULL

@@ -7,6 +7,7 @@ import org.every.nook.api.application.place.PlaceTagCatalogQueryPort
 import org.every.nook.api.application.place.PlaceThumbnailParsingStatusView
 import org.every.nook.api.application.place.snapshot
 import org.every.nook.api.application.post.PostContentParsingJobRequestedEvent
+import org.every.nook.api.application.post.error.PostNotFoundException
 import org.every.nook.api.application.post.port.CreatePostPort
 import org.every.nook.api.application.post.port.CreatedPost
 import org.every.nook.api.application.post.port.ExistingPost
@@ -69,6 +70,7 @@ class PostPersistenceAdapter(
     override fun find(source: PostSource): ExistingPost? {
         val post = postJpaRepository.findBySourceTypeAndExternalPostId(source.type, source.externalPostId)
             ?: return null
+        if (post.rightsBlocked) throw PostNotFoundException()
         val postId = requireNotNull(post.id)
         val contentJob = postContentParsingJobJpaRepository.findByPostId(postId)
             ?: return null
@@ -85,6 +87,7 @@ class PostPersistenceAdapter(
             post.source.type,
             post.source.externalPostId,
         ) ?: saveNewPost(post)
+        if (postEntity.rightsBlocked) throw PostNotFoundException()
         val sourcePostId = requireNotNull(postEntity.id)
         val existingContentJob = postContentParsingJobJpaRepository.findByPostId(sourcePostId)
         val contentJob = existingContentJob
@@ -127,6 +130,7 @@ class PostPersistenceAdapter(
         val post = requireNotNull(
             postJpaRepository.findBySourceForUpdate(source.type, source.externalPostId),
         )
+        if (post.rightsBlocked) throw PostNotFoundException()
         val sourcePostId = requireNotNull(post.id)
         val contentJob = requireNotNull(postContentParsingJobJpaRepository.findByPostId(sourcePostId))
         val userPostCreation = findOrCreateUserPost(userId, sourcePostId, memo)

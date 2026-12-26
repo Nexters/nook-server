@@ -1,0 +1,11 @@
+### 어드민 로그인 확인
+GET {{baseUrl}}/api/admin/v1/me
+
+### Instagram 원본 전체 차단
+PUT {{baseUrl}}/api/admin/v1/instagram-posts/EXAMPLE/publication-restriction
+Content-Type: application/json
+
+{
+  "restriction": "RIGHTS_BLOCKED",
+  "reason": "권리자 요청 확인"
+}

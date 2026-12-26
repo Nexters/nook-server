@@ -32,6 +32,7 @@ class GroupSharePersistenceAdapterTest {
         groupPostRepository,
         savedPostRepository,
         sharedContentRepository,
+        mock(org.every.nook.api.infrastructure.persistence.post.PostJpaRepository::class.java),
         memberRepository,
         bookmarkRepository,
     )
