@@ -28,3 +28,7 @@ IMAGE="${image}" docker compose up -d --wait --wait-timeout 120 worker
 IMAGE="${image}" docker compose exec -T worker sh -lc \
   'test -r /run/secrets/aws_credentials && test -r /run/secrets/aws_config && test -r /run/secrets/firebase-service-account.json'
 curl -fsS http://192.168.0.216:18081/actuator/health
+
+if ! timeout 60s bash scripts/cleanup-images.sh /opt/nook/live/.deployment.env; then
+  echo "::warning::Live image cleanup failed. Check disk usage on the live VM."
+fi
