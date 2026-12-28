@@ -59,6 +59,7 @@ internal class PostShareTestFixture {
         places = listOf(place(31, 2), place(32, 7)),
     )
     val adapter = PostSharePersistenceAdapter(
+        posts,
         links,
         saved,
         locks,
@@ -74,7 +75,10 @@ internal class PostShareTestFixture {
         `when`(locks.findByIdForUpdate(11)).thenReturn(source)
         `when`(saved.findById(11)).thenReturn(Optional.of(source))
         `when`(details.findDetail(7, 11)).thenReturn(detail)
-        `when`(posts.findByIdForUpdate(101)).thenReturn(mock(PostEntity::class.java))
+        val post = PostEntity("INSTAGRAM", "ABC", "https://www.instagram.com/p/ABC/")
+        `when`(posts.findByIdForUpdate(101)).thenReturn(post)
+        `when`(posts.findById(101)).thenReturn(Optional.of(post))
+        `when`(saved.findByIdAndUserId(11, 7)).thenReturn(source)
         `when`(groups.findByIdAndUserIdForUpdate(9, 8)).thenReturn(mock(GroupEntity::class.java))
         `when`(links.save(any(PostShareLinkEntity::class.java))).thenAnswer {
             storedLink = it.getArgument(0)

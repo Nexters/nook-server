@@ -49,7 +49,7 @@ class PublicArchiveDirectoryPersistenceAdapterTest {
             )""",
             """CREATE TABLE posts (
                 id BIGINT, title VARCHAR(40), body VARCHAR(200), canonical_url VARCHAR(200),
-                processing_disposition VARCHAR(20)
+                publication_restriction VARCHAR(20) DEFAULT 'NONE', processing_disposition VARCHAR(20)
             )""",
             "CREATE TABLE user_saved_post_places (user_saved_post_id BIGINT, place_id BIGINT)",
             """CREATE TABLE places (
@@ -63,7 +63,7 @@ class PublicArchiveDirectoryPersistenceAdapterTest {
             """INSERT INTO user_saved_posts VALUES
                 (1, 7, 11, NULL, CURRENT_TIMESTAMP), (2, 7, 12, NULL, CURRENT_TIMESTAMP),
                 (3, 7, 13, NULL, CURRENT_TIMESTAMP)""",
-            """INSERT INTO posts VALUES
+            """INSERT INTO posts (id, title, body, canonical_url, processing_disposition) VALUES
                 (11, 'public', NULL, 'https://example.com', 'OPEN'),
                 (12, 'blocked', NULL, 'https://example.com', 'UNPROCESSABLE'),
                 (13, 'link only', NULL, 'https://example.com', 'OPEN')""",

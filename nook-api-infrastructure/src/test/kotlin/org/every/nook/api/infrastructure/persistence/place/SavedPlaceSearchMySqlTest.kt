@@ -82,6 +82,7 @@ class SavedPlaceSearchMySqlTest {
             """user_groups (id BIGINT PRIMARY KEY, user_id BIGINT, name VARCHAR(50), color VARCHAR(20),
                 deleted_at TIMESTAMP(6) NULL)""",
             "group_posts (group_id BIGINT, user_saved_post_id BIGINT, deleted_at TIMESTAMP(6) NULL)",
+            "posts (id BIGINT PRIMARY KEY, publication_restriction VARCHAR(20) NOT NULL DEFAULT 'NONE')",
             "post_media (post_id BIGINT, media_url VARCHAR(255), media_type VARCHAR(20), display_order INT)",
             """shared_group_subscriptions (id BIGINT, member_id BIGINT, share_link_id BIGINT,
                 created_at TIMESTAMP(6) DEFAULT CURRENT_TIMESTAMP(6))""",

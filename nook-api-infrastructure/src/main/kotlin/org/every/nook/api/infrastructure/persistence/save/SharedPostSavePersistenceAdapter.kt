@@ -1,11 +1,13 @@
 package org.every.nook.api.infrastructure.persistence.save
 
+import org.every.nook.api.application.group.error.SharedResourceNotFoundException
 import org.every.nook.api.application.post.model.PostProcessingStatusView
 import org.every.nook.api.application.post.port.SaveSharedPostPort
 import org.every.nook.api.application.post.port.SavedPostQueryPort
 import org.every.nook.api.infrastructure.persistence.group.GroupPostEntity
 import org.every.nook.api.infrastructure.persistence.group.GroupPostJpaRepository
 import org.every.nook.api.infrastructure.persistence.place.UserPlaceBookmarkJpaRepository
+import org.every.nook.api.infrastructure.persistence.post.PostJpaRepository
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
@@ -16,10 +18,14 @@ class SharedPostSavePersistenceAdapter(
     private val groupPostRepository: GroupPostJpaRepository,
     private val bookmarkRepository: UserPlaceBookmarkJpaRepository,
     private val queryPort: SavedPostQueryPort,
+    private val posts: PostJpaRepository,
 ) : SaveSharedPostPort {
     @Transactional
     override fun save(userId: Long, sharedPostId: Long, groupIds: Set<Long>): Long {
         val sharedPost = savedPostRepository.findById(sharedPostId).orElseThrow()
+        if (posts.findByIdForUpdate(sharedPost.postId)?.publiclyVisible != true) {
+            throw SharedResourceNotFoundException()
+        }
         savedPostRepository.restoreByUserIdAndPostId(userId, sharedPost.postId)
         val existing = savedPostRepository.findByUserIdAndPostId(userId, sharedPost.postId)
         val savedPost = existing ?: savedPostRepository.save(

@@ -4,6 +4,7 @@ import org.every.nook.api.application.group.error.GroupNotFoundException
 import org.every.nook.api.application.post.error.PostNotFoundException
 import org.every.nook.api.application.post.model.PostProcessingStatusView
 import org.every.nook.api.application.post.share.PostShareException
+import org.every.nook.api.infrastructure.persistence.post.PostEntity
 import org.every.nook.api.infrastructure.persistence.save.UserSavedPostEntity
 import org.every.nook.api.infrastructure.persistence.save.UserSavedPostPlaceEntity
 import org.mockito.Mockito.mockingDetails
@@ -56,6 +57,18 @@ class PostSharePersistenceAdapterTest {
         assertFailsWith<PostShareException> { f.adapter.find(token, null) }
         f.source.restore()
         assertFailsWith<PostShareException> { f.adapter.find(token, null) }
+        assertFailsWith<PostShareException> { f.adapter.save(8, token, setOf(9)) }
+        verifyNoInteractions(f.places, f.bookmarks)
+    }
+
+    @Test
+    fun `publication restriction blocks old snapshots and prevents sharing or importing the source`() {
+        val token = f.issue()
+        val restricted = org.mockito.Mockito.mock(PostEntity::class.java)
+        `when`(f.posts.findById(101)).thenReturn(java.util.Optional.of(restricted))
+        `when`(f.posts.findByIdForUpdate(101)).thenReturn(restricted)
+        assertFailsWith<PostShareException> { f.adapter.find(token, null) }
+        assertFailsWith<PostShareException> { f.adapter.issue(7, 11) }
         assertFailsWith<PostShareException> { f.adapter.save(8, token, setOf(9)) }
         verifyNoInteractions(f.places, f.bookmarks)
     }
