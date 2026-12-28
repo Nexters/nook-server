@@ -1,0 +1,10 @@
+# 비회원 공개 디렉터리
+
+### 전체 공개 아카이브
+GET {{baseUrl}}/api/public/v1/archive-directory/archives/1
+
+### 전체 공개 장소 카드
+GET {{baseUrl}}/api/public/v1/archive-directory/places/1
+
+### 사이트맵
+GET {{baseUrl}}/api/public/v1/archive-directory/sitemap.xml

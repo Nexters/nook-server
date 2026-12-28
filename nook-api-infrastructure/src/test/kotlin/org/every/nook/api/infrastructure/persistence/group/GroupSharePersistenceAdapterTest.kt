@@ -38,6 +38,16 @@ class GroupSharePersistenceAdapterTest {
 
     @Test
     fun `subscription creates bookmarks for current shared group places`() {
+        val group = mock(GroupEntity::class.java)
+        `when`(group.id).thenReturn(17)
+        `when`(group.userId).thenReturn(7)
+        val link = mock(GroupShareLinkEntity::class.java)
+        `when`(link.id).thenReturn(1)
+        `when`(link.groupId).thenReturn(17)
+        `when`(link.tokenValue).thenReturn(ACCESS.token)
+        `when`(groupRepository.findByIdAndUserIdForUpdate(17, 7)).thenReturn(group)
+        `when`(groupRepository.findById(17)).thenReturn(Optional.of(group))
+        `when`(shareLinkRepository.findByTokenHash(ShareTokenCodec.hash(ACCESS.token))).thenReturn(link)
         `when`(subscriptionRepository.existsByMemberIdAndShareLinkId(10, 1)).thenReturn(false)
 
         assertTrue(adapter.subscribe(memberId = 10, access = ACCESS))

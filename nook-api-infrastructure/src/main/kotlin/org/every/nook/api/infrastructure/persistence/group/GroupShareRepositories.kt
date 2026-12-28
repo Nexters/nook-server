@@ -22,6 +22,9 @@ interface SharedGroupSubscriptionJpaRepository : JpaRepository<SharedGroupSubscr
             INNER JOIN group_share_links share_link ON share_link.id = subscription.share_link_id
             WHERE subscription.member_id = :memberId
               AND share_link.group_id = :groupId
+              AND share_link.revoked_at IS NULL
+              AND (share_link.expires_at IS NULL OR share_link.expires_at > CURRENT_TIMESTAMP(6))
+            ORDER BY share_link.id DESC
             LIMIT 1
         """,
         nativeQuery = true,
