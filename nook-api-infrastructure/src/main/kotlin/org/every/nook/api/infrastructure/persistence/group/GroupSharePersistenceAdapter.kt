@@ -4,10 +4,13 @@ import org.every.nook.api.application.group.GroupAccessType
 import org.every.nook.api.application.group.GroupOwnerView
 import org.every.nook.api.application.group.GroupShareLinkView
 import org.every.nook.api.application.group.GroupView
+import org.every.nook.api.application.group.GroupVisibility
 import org.every.nook.api.application.group.SharedGroupAccess
 import org.every.nook.api.application.group.SharedGroupView
+import org.every.nook.api.application.group.error.SharedGroupUnavailableException
 import org.every.nook.api.application.group.port.GroupReadAccessPort
 import org.every.nook.api.application.group.port.GroupSharePort
+import org.every.nook.api.application.group.resolveActive
 import org.every.nook.api.infrastructure.persistence.member.MemberJpaRepository
 import org.every.nook.api.infrastructure.persistence.place.SharedPlaceBookmarkSyncJpaRepository
 import org.every.nook.api.infrastructure.persistence.save.SharedGroupContentJpaRepository
@@ -32,7 +35,8 @@ class GroupSharePersistenceAdapter(
     GroupReadAccessPort {
     @Transactional
     override fun issue(ownerId: Long, groupId: Long, expiresAt: Instant?): GroupShareLinkView? {
-        if (groupRepository.findByIdAndUserIdForUpdate(groupId, ownerId) == null) return null
+        groupRepository.findByIdAndUserIdForUpdate(groupId, ownerId)
+            ?.takeUnless { it.visibility == GroupVisibility.PRIVATE } ?: return null
         val now = clock.instant()
         val active = shareLinkRepository.findFirstByGroupIdAndRevokedAtIsNullOrderByIdDesc(groupId)
             ?.takeUnless { it.expiresAt?.let { expiry -> !expiry.isAfter(now) } ?: false }
@@ -62,16 +66,17 @@ class GroupSharePersistenceAdapter(
 
             link.expiresAt?.isAfter(clock.instant()) == false -> GroupSharePort.ResolveResult.Expired
 
-            else -> groupRepository.findById(link.groupId).orElse(null)?.let { group ->
-                GroupSharePort.ResolveResult.Active(
-                    SharedGroupAccess(
-                        shareLinkId = requireNotNull(link.id),
-                        groupId = requireNotNull(group.id),
-                        ownerId = group.userId,
-                        token = link.tokenValue,
-                    ),
-                )
-            } ?: GroupSharePort.ResolveResult.GroupUnavailable
+            else -> groupRepository.findById(link.groupId).orElse(null)
+                ?.takeUnless { it.visibility == GroupVisibility.PRIVATE }?.let { group ->
+                    GroupSharePort.ResolveResult.Active(
+                        SharedGroupAccess(
+                            shareLinkId = requireNotNull(link.id),
+                            groupId = requireNotNull(group.id),
+                            ownerId = group.userId,
+                            token = link.tokenValue,
+                        ),
+                    )
+                } ?: GroupSharePort.ResolveResult.GroupUnavailable
         }
     }
 
@@ -110,6 +115,10 @@ class GroupSharePersistenceAdapter(
 
     @Transactional
     override fun subscribe(memberId: Long, access: SharedGroupAccess): Boolean {
+        if (groupRepository.findByIdAndUserIdForUpdate(access.groupId, access.ownerId) == null) {
+            throw SharedGroupUnavailableException()
+        }
+        resolveActive(access.token)
         if (subscriptionRepository.existsByMemberIdAndShareLinkId(memberId, access.shareLinkId)) return false
         subscriptionRepository.save(SharedGroupSubscriptionEntity(memberId, access.shareLinkId))
         bookmarkRepository.insertAllFromSharedGroup(memberId, access.groupId)
@@ -117,8 +126,10 @@ class GroupSharePersistenceAdapter(
     }
 
     @Transactional
-    override fun unsubscribe(memberId: Long, groupId: Long): Boolean =
-        subscriptionRepository.deleteByMemberIdAndGroupId(memberId, groupId) > 0
+    override fun unsubscribe(memberId: Long, groupId: Long): Boolean {
+        groupRepository.findByIdForUpdate(groupId)
+        return subscriptionRepository.deleteByMemberIdAndGroupId(memberId, groupId) > 0
+    }
 
     @Transactional(readOnly = true)
     override fun resolveMemberAccess(memberId: Long, groupId: Long): SharedGroupAccess? {
