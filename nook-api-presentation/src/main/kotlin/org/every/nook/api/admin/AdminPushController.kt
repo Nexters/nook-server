@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@Profile("dev")
+@Profile("dev", "live")
 @RequestMapping("/api/admin/v1/push")
 class AdminPushController(
     private val store: AdminPushPort,

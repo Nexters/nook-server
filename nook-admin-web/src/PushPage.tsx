@@ -44,6 +44,9 @@ import {
   token,
   type Draft,
 } from "./pushMessage";
+export const isLivePush = window.location.hostname === "admin.everynook.co.kr";
+const environmentLabel = isLivePush ? "운영 환경" : "개발 환경";
+
 type Template = { id: number | null; draft: Draft };
 type Review = { members: number; devices: number; key: string; time: number };
 type Campaign = {
@@ -361,8 +364,8 @@ export function PushPage({ templates = false }: { templates?: boolean }) {
           </Typography>
           <Chip
             size="small"
-            label="개발 환경"
-            color="info"
+            label={environmentLabel}
+            color={isLivePush ? "error" : "info"}
             variant="outlined"
           />
         </Stack>
@@ -815,7 +818,7 @@ export function PushPage({ templates = false }: { templates?: boolean }) {
                     disabled={busy}
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
-                    helperText="입력한 개발 계정 한 명에게만 [테스트] 표시를 붙여 보냅니다."
+                    helperText="입력한 닉네임의 회원 한 명에게만 [테스트] 표시를 붙여 보냅니다."
                   />
                   <Button
                     variant="outlined"
@@ -845,8 +848,16 @@ export function PushPage({ templates = false }: { templates?: boolean }) {
             </DialogTitle>
             <DialogContent>
               <Stack spacing={2}>
-                <Alert severity={confirm.review.devices ? "warning" : "info"}>
-                  개발 환경 ·{" "}
+                <Alert
+                  severity={
+                    confirm.review.devices
+                      ? isLivePush
+                        ? "error"
+                        : "warning"
+                      : "info"
+                  }
+                >
+                  {environmentLabel} ·{" "}
                   {confirm.draft.testNickname || audienceName(confirm.draft)} ·{" "}
                   {confirm.review.members}명 / {confirm.review.devices}대<br />
                   {confirm.review.devices

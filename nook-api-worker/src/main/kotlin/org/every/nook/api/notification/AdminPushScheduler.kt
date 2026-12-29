@@ -6,7 +6,7 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 
 @Component
-@Profile("dev")
+@Profile("dev", "live")
 class AdminPushScheduler(private val dispatch: DispatchAdminPush) {
     @Scheduled(fixedDelayString = "PT5S")
     fun poll() = dispatch()
