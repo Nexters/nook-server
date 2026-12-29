@@ -12,6 +12,13 @@ Content-Type: application/json
 
 {"id":null,"draft":{"name":"연말결산","title":"연말결산이 도착했어요","body":"올해 저장한 장소를 돌아보세요."}}
 
+### 일반 공지 검토 (연말결산과 별도로 앱 열기)
+POST {{push}}/review
+Cf-Access-Jwt-Assertion: {{access}}
+Content-Type: application/json
+
+{"name":"점검 안내","title":"서비스 점검 예정","body":"저녁 8시부터 10분간 점검합니다.","audience":"ALL","destination":"APP"}
+
 ### 테스트 대상 검토
 POST {{push}}/review
 Cf-Access-Jwt-Assertion: {{access}}
