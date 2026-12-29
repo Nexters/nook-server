@@ -38,6 +38,38 @@ class DispatchAdminPushTest {
         assertEquals("CHANGED", store.status)
     }
 
+    private val notice = PushDraft(
+        "점검",
+        "{{nickname}}님께 알려드려요",
+        "{{input:점검 시간}}에 시작합니다.",
+        inputs = mapOf("input:점검 시간" to "오전 9시"),
+        audience = PushAudience.ALL,
+        destination = PushDestination.APP,
+    )
+
+    @Test
+    fun generalNoticeDoesNotRequireOrConsumeRecap() {
+        store.targets = emptyList()
+        val request = PushRequest(notice, review(notice, actor))
+        assertEquals(1, request.review.members)
+        queue(request, actor)
+        dispatch()
+        assertEquals("회원님께 알려드려요", sent.single().title)
+        assertEquals("오전 9시에 시작합니다.", sent.single().body)
+        assertEquals(mapOf("type" to "NOTICE"), sent.single().data)
+        assertTrue(store.claim(2))
+        assertEquals(0, review(notice.copy(testNickname = "다른회원"), actor).devices)
+    }
+
+    @Test
+    fun incompatibleFieldsAndChangedDestinationAreRejected() {
+        assertFailsWith<InvalidPush> { review(notice.copy(inputs = emptyMap()), actor) }
+        assertFailsWith<InvalidPush> { review(notice.copy(body = "{{placeCount}}"), actor) }
+        assertFailsWith<InvalidPush> { review(notice.copy(destination = PushDestination.RECAP), actor) }
+        val changed = draft.copy(destination = PushDestination.APP)
+        assertFailsWith<InvalidPush> { queue(PushRequest(changed, review(draft, actor)), actor) }
+    }
+
     @Test
     fun `test does not consume annual claim`() {
         val test = draft.copy(testNickname = "누크", inputs = mapOf("eventName" to "겨울"), body = "{{eventName}}")
@@ -78,6 +110,8 @@ private class FakePushStore :
     override fun save(template: PushTemplate, actor: String) = Unit
     override fun history(): List<PushCampaign> = emptyList()
     override fun next() = job.also { job = null }
+    override fun disableInvalid(tokens: List<String>) = Unit
+    override fun subscribers(nickname: String?) = listOf(RecapTarget(2, "회원", "other"))
     override fun testTargets(nickname: String) = targets
     override fun eligible() = targets
     override fun claim(user: Long) = (!claimed).also { claimed = true }

@@ -19,9 +19,9 @@ class DispatchAdminPush(
             val draft = job.request.draft
             val targets = review.verified(job.request, job.actor)
             targets.groupBy { it.user }.forEach { (user, devices) ->
-                val test = draft.testNickname.isNotBlank()
-                if (test || recap.claim(user)) {
-                    val result = send(draft, devices, test)
+                val annual = draft.testNickname.isBlank() && draft.audience == PushAudience.RECAP
+                if (!annual || recap.claim(user)) {
+                    val result = send(draft, devices, annual)
                     accepted += result.successCount
                     failed += result.failureCount
                     store.record(job.id, "RUNNING", accepted, failed)
@@ -36,19 +36,21 @@ class DispatchAdminPush(
         }
     }
 
-    private fun send(draft: PushDraft, devices: List<RecapTarget>, test: Boolean) = run {
+    private fun send(draft: PushDraft, devices: List<RecapTarget>, annual: Boolean) = run {
         val message = draft.render(devices.first())
         val result = sender.send(
             devices.map { it.token }.distinct(),
-            if (test) message.copy(title = "[테스트] ${message.title}") else message,
+            if (draft.testNickname.isNotBlank()) message.copy(title = "[테스트] ${message.title}") else message,
         )
-        if (!test) {
+        if (annual) {
             val status = when {
                 result.successCount == 0 -> "FAILED"
                 result.failureCount > 0 -> "PARTIAL"
                 else -> "SENT"
             }
             recap.complete(devices.first().user, status, result.invalidTokens)
+        } else if (result.invalidTokens.isNotEmpty()) {
+            store.disableInvalid(result.invalidTokens)
         }
         result
     }

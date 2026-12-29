@@ -32,6 +32,8 @@ interface AdminPushPort {
     fun enqueue(request: PushRequest, actor: String)
     fun next(): PushCampaign?
     fun record(id: Long, status: String, accepted: Int, failed: Int)
+    fun disableInvalid(tokens: List<String>)
+    fun subscribers(nickname: String?): List<RecapTarget>
     fun testTargets(nickname: String): List<RecapTarget>
 }
 
@@ -54,23 +56,34 @@ class ReviewPush(
         draft.validate()
         val now = clock.instant()
         validatePush(now.epochSecond - time in 0..VALID_SECONDS, "검토 시간이 지났습니다. 다시 확인해 주세요.")
-        val targets = if (draft.testNickname.isNotBlank()) {
-            store.testTargets(draft.testNickname).filter { it.nickname == draft.testNickname }
-        } else {
-            validatePush(now >= RecapPeriod.end && now < close, "리캡 발송 기간이 아닙니다.")
-            recap.eligible()
-        }
+        val targets = targets(draft, now)
         val digest = MessageDigest.getInstance("SHA-256")
         fun add(value: String) {
             digest.update("${value.length}:$value".toByteArray())
         }
         listOf(actor, time.toString(), draft.name, draft.title, draft.body, draft.testNickname).forEach(::add)
+        add(draft.audience.name)
+        add(draft.destination.name)
         targets.sortedBy { it.token }.forEach {
             val message = draft.render(it)
             listOf(it.user.toString(), it.token, message.title, message.body).forEach(::add)
         }
         val key = HexFormat.of().formatHex(digest.digest())
         return PushReview(targets.distinctBy { it.user }.size, targets.size, key, time) to targets
+    }
+
+    private fun targets(draft: PushDraft, now: Instant): List<RecapTarget> {
+        val nickname = draft.testNickname.takeIf(String::isNotBlank)
+        return when {
+            draft.audience == PushAudience.ALL -> store.subscribers(nickname)
+
+            nickname != null -> store.testTargets(nickname)
+
+            else -> {
+                validatePush(now >= RecapPeriod.end && now < close, "리캡 발송 기간이 아닙니다.")
+                recap.eligible()
+            }
+        }.filter { nickname == null || it.nickname == nickname }
     }
 
     internal fun verified(request: PushRequest, actor: String): List<RecapTarget> {

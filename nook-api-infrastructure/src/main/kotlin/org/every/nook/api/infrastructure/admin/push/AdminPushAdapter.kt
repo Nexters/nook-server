@@ -6,6 +6,7 @@ import org.every.nook.api.application.admin.push.PushCampaign
 import org.every.nook.api.application.admin.push.PushDraft
 import org.every.nook.api.application.admin.push.PushRequest
 import org.every.nook.api.application.admin.push.PushTemplate
+import org.every.nook.api.application.push.PushTokenPort
 import org.every.nook.api.application.recap.RecapPeriod
 import org.every.nook.api.application.recap.RecapTarget
 import org.springframework.dao.DuplicateKeyException
@@ -15,7 +16,11 @@ import tools.jackson.databind.ObjectMapper
 import java.sql.ResultSet
 
 @Component
-class AdminPushAdapter(private val jdbc: JdbcTemplate, private val json: ObjectMapper) : AdminPushPort {
+class AdminPushAdapter(
+    private val jdbc: JdbcTemplate,
+    private val json: ObjectMapper,
+    private val tokens: PushTokenPort,
+) : AdminPushPort {
     override fun templates(): List<PushTemplate> = jdbc.query(
         "SELECT id,draft FROM admin_push_templates ORDER BY updated_at DESC,id DESC",
         { row, _ -> PushTemplate(row.getLong("id"), json.readValue(row.getString("draft"), PushDraft::class.java)) },
@@ -90,6 +95,24 @@ class AdminPushAdapter(private val jdbc: JdbcTemplate, private val json: ObjectM
             id,
         )
     }
+
+    override fun disableInvalid(tokens: List<String>) {
+        this.tokens.disable(tokens, "FCM token is invalid or unregistered")
+    }
+
+    override fun subscribers(nickname: String?): List<RecapTarget> = jdbc.query(
+        """
+        SELECT m.id,m.nickname,t.token
+        FROM members m JOIN user_push_tokens t ON t.user_id=m.id AND t.enabled=1
+        LEFT JOIN user_push_preferences p ON p.user_id=m.id
+        WHERE m.status='ACTIVE' AND COALESCE(p.post_processing_enabled,1)=1
+          AND (? IS NULL OR m.nickname=?)
+        ORDER BY m.id
+        """.trimIndent(),
+        { row, _ -> RecapTarget(row.getLong("id"), row.getString("nickname"), row.getString("token")) },
+        nickname,
+        nickname,
+    )
 
     override fun testTargets(nickname: String): List<RecapTarget> = jdbc.query(
         """
