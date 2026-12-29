@@ -18,7 +18,8 @@ class RecapPushAdapter(private val jdbc: JdbcTemplate, private val tokens: PushT
 
     override fun eligible(): List<RecapTarget> = jdbc.query(
         """
-        SELECT m.id, m.nickname, t.token
+        SELECT m.id, m.nickname, t.token, r.payload->>'$.totals.places' AS places,
+                   r.payload->>'$.totals.posts' AS posts, r.payload->>'$.totals.archives' AS archives
         FROM annual_recaps r
         JOIN annual_recaps global_row ON global_row.user_id = 0 AND global_row.recap_year = r.recap_year
         JOIN members m ON m.id = r.user_id AND m.status = 'ACTIVE'
@@ -29,7 +30,16 @@ class RecapPushAdapter(private val jdbc: JdbcTemplate, private val tokens: PushT
           AND CAST(JSON_UNQUOTE(JSON_EXTRACT(r.payload, '$.totals.places')) AS UNSIGNED) >= 5
         ORDER BY m.id
         """.trimIndent(),
-        { row, _ -> RecapTarget(row.getLong("id"), row.getString("nickname"), row.getString("token")) },
+        { row, _ ->
+            RecapTarget(
+                row.getLong("id"),
+                row.getString("nickname"),
+                row.getString("token"),
+                row.getString("places"),
+                row.getString("posts"),
+                row.getString("archives"),
+            )
+        },
         RecapPeriod.YEAR,
     )
 

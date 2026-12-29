@@ -4,7 +4,14 @@ import org.every.nook.api.application.push.PushMessage
 import org.every.nook.api.application.push.PushNotificationSender
 import java.time.Instant
 
-data class RecapTarget(val user: Long, val nickname: String, val token: String)
+data class RecapTarget(
+    val user: Long,
+    val nickname: String,
+    val token: String,
+    val places: String? = null,
+    val posts: String? = null,
+    val archives: String? = null,
+)
 
 interface RecapPushPort {
     fun eligible(): List<RecapTarget>

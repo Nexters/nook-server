@@ -1,0 +1,31 @@
+# TODO: 관리자 로그인 요청 추가 위치 (현재 Cloudflare Access 사용)
+@access = replace-with-admin-access-token
+@push = {{baseUrl}}/api/admin/v1/push
+### 템플릿 조회
+GET {{push}}/templates
+Cf-Access-Jwt-Assertion: {{access}}
+
+### 템플릿 추가 (수정 시 id 지정)
+POST {{push}}/templates
+Cf-Access-Jwt-Assertion: {{access}}
+Content-Type: application/json
+
+{"id":null,"draft":{"name":"연말결산","title":"연말결산이 도착했어요","body":"올해 저장한 장소를 돌아보세요."}}
+
+### 테스트 대상 검토
+POST {{push}}/review
+Cf-Access-Jwt-Assertion: {{access}}
+Content-Type: application/json
+
+{"name":"연말결산","title":"연말결산이 도착했어요","body":"올해 저장한 장소를 돌아보세요.","testNickname":"테스트계정"}
+
+### 테스트 발송 (직전 검토 결과로 review 전체 교체)
+POST {{push}}/campaigns
+Cf-Access-Jwt-Assertion: {{access}}
+Content-Type: application/json
+
+{"draft":{"name":"연말결산","title":"연말결산이 도착했어요","body":"올해 저장한 장소를 돌아보세요.","testNickname":"테스트계정"},"review":{"members":0,"devices":0,"key":"","time":0}}
+
+### 이력
+GET {{push}}/campaigns
+Cf-Access-Jwt-Assertion: {{access}}
