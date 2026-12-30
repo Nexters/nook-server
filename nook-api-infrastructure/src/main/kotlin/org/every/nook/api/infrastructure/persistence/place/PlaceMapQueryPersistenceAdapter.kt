@@ -2,7 +2,7 @@ package org.every.nook.api.infrastructure.persistence.place
 
 import org.every.nook.api.application.place.MapPlaceView
 import org.every.nook.api.application.place.PlaceAccessType
-import org.every.nook.api.application.place.PlaceCategoryGroup
+import org.every.nook.api.application.place.PlaceCategoryDisplay
 import org.every.nook.api.application.place.PlaceOrdering
 import org.every.nook.api.application.place.PlaceSort
 import org.every.nook.api.application.place.PlaceTagCatalogQueryPort
@@ -49,7 +49,7 @@ class PlaceMapQueryPersistenceAdapter(
                 name = row.name,
                 city = row.city,
                 category = row.category,
-                categoryGroup = PlaceCategoryGroup.from(row.providerCategory),
+                categoryDisplay = PlaceCategoryDisplay.from(row.providerCategory, row.category),
                 latitude = row.latitude,
                 longitude = row.longitude,
                 color = row.color,
@@ -95,7 +95,7 @@ class PlaceMapQueryPersistenceAdapter(
                 city = row.city,
                 address = row.address,
                 category = row.category,
-                categoryGroup = PlaceCategoryGroup.from(row.providerCategory),
+                categoryDisplay = PlaceCategoryDisplay.from(row.providerCategory, row.category),
                 latitude = row.latitude,
                 longitude = row.longitude,
                 thumbnailUrl = row.thumbnailUrl,

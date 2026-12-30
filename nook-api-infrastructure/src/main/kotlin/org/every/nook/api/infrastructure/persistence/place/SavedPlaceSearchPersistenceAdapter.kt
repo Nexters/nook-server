@@ -1,7 +1,7 @@
 package org.every.nook.api.infrastructure.persistence.place
 
 import org.every.nook.api.application.place.PlaceAccessType
-import org.every.nook.api.application.place.PlaceCategoryGroup
+import org.every.nook.api.application.place.PlaceCategoryDisplay
 import org.every.nook.api.application.place.PlaceOrdering
 import org.every.nook.api.application.place.SavedPlaceSearchGroupView
 import org.every.nook.api.application.place.SavedPlaceSearchItemView
@@ -50,7 +50,7 @@ class SavedPlaceSearchPersistenceAdapter(
                     name = row.name,
                     address = row.address,
                     category = row.category,
-                    categoryGroup = PlaceCategoryGroup.from(row.providerCategory),
+                    categoryDisplay = PlaceCategoryDisplay.from(row.providerCategory, row.category),
                     thumbnailUrl = row.thumbnailUrl,
                     accessType = if (row.shareToken == null) PlaceAccessType.OWNED else PlaceAccessType.SHARED,
                     shareToken = row.shareToken,

@@ -42,6 +42,8 @@ data class PlaceSearchResponse(
     val category: String?,
     @field:Schema(description = "장소 카테고리 그룹")
     val categoryGroup: PlaceCategoryGroup,
+    @field:Schema(description = "카드 표시 업종. 세부 업종이 없으면 상위 그룹명 또는 기타")
+    val displayCategory: String,
     @field:Schema(description = "장소 위도")
     val latitude: BigDecimal,
     @field:Schema(description = "장소 경도")
@@ -56,7 +58,8 @@ data class PlaceSearchResponse(
             name = view.candidate.name,
             address = view.candidate.address,
             category = view.candidate.category,
-            categoryGroup = PlaceCategoryGroup.from(view.candidate.providerCategory),
+            categoryGroup = view.categoryDisplay.group,
+            displayCategory = view.categoryDisplay.label,
             latitude = view.candidate.latitude,
             longitude = view.candidate.longitude,
             distanceMeters = view.candidate.distanceMeters,
