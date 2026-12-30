@@ -5,7 +5,7 @@ data class SavedPlaceSearchItemView(
     val name: String,
     val address: String,
     val category: String?,
-    val categoryGroup: PlaceCategoryGroup = PlaceCategoryGroup.ETC,
+    val categoryDisplay: PlaceCategoryDisplay = PlaceCategoryDisplay.from(null, category),
     val thumbnailUrl: String?,
     val accessType: PlaceAccessType = PlaceAccessType.OWNED,
     val shareToken: String? = null,

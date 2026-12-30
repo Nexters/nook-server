@@ -24,6 +24,7 @@ GET {{baseUrl}}/api/v1/groups/1/posts?page=0&size=20
 Authorization: Bearer replace-with-nook-access-token
 
 ### 그룹 저장 장소 목록 조회
+# 장소 응답의 categoryGroup은 지도 핀에, displayCategory는 목록·검색·상세 업종 표시에 사용합니다.
 GET {{baseUrl}}/api/v1/groups/1/places?page=0&size=20
 Authorization: Bearer replace-with-nook-access-token
 
