@@ -76,7 +76,9 @@ data class PlaceSearchResultView(
     val selectionToken: String,
     val candidate: PlaceCandidate,
     val existingPlaceId: Long? = null,
-)
+) {
+    val categoryDisplay = PlaceCategoryDisplay.from(candidate.providerCategory, candidate.category)
+}
 
 private fun PlaceCandidate.reference(): PlaceProviderReference =
     PlaceProviderReference(provider = provider, externalPlaceId = externalPlaceId)

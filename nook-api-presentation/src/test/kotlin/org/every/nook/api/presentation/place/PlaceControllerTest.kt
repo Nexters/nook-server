@@ -90,12 +90,7 @@ class PlaceControllerTest {
 
     @Test
     fun `returns place detail and only the current user's related posts`() {
-        val query = GetPlaceDetailUseCase.Query(
-            userId = TEST_USER_ID,
-            placeId = 17,
-            page = 1,
-            size = 10,
-        )
+        val query = GetPlaceDetailUseCase.Query(userId = TEST_USER_ID, placeId = 17, page = 1, size = 10)
         `when`(getPlaceDetailUseCase(query)).thenReturn(
             PlaceDetailView(
                 id = 17,
@@ -138,6 +133,7 @@ class PlaceControllerTest {
             .andExpect {
                 status { isOk() }
                 jsonPath("$.success.id") { value(17) }
+                jsonPath("$.success.displayCategory") { value("한식") }
                 jsonPath("$.success.bookmarked") { value(true) }
                 jsonPath("$.success.thumbnailUrl") { value("https://example.com/place-thumbnail.jpg") }
                 jsonPath("$.success.posts.items[0].postId") { value(21) }
@@ -477,7 +473,8 @@ class PlaceControllerTest {
                             address = "경기 용인시",
                             latitude = BigDecimal("37.5"),
                             longitude = BigDecimal("127.0"),
-                            category = "카페",
+                            category = "음식점",
+                            providerCategory = "음식점 > 카페 > 베이커리",
                             phoneNumber = null,
                             providerUrl = null,
                             distanceMeters = 1200,
@@ -498,6 +495,9 @@ class PlaceControllerTest {
             jsonPath("$.success.items[0].selectionToken") { value("signed-token") }
             jsonPath("$.success.items[0].existingPlaceId") { value(17) }
             jsonPath("$.success.items[0].name") { value("퍼머넌트해비탯") }
+            jsonPath("$.success.items[0].category") { value("음식점") }
+            jsonPath("$.success.items[0].categoryGroup") { value("CAFE") }
+            jsonPath("$.success.items[0].displayCategory") { value("베이커리") }
             jsonPath("$.success.items[0].distanceMeters") { value(1200) }
             jsonPath("$.success.hasNext") { value(true) }
         }

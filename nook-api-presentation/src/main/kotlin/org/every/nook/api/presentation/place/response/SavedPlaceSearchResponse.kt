@@ -66,6 +66,8 @@ data class SavedPlaceSearchItemResponse(
     val category: String?,
     @field:Schema(description = "장소 카테고리 그룹")
     val categoryGroup: PlaceCategoryGroup,
+    @field:Schema(description = "카드 표시 업종. 세부 업종이 없으면 상위 그룹명 또는 기타")
+    val displayCategory: String,
     @field:Schema(description = "장소 대표 썸네일 URL", nullable = true)
     val thumbnailUrl: String?,
     @field:Schema(description = "장소 식별자")
@@ -89,7 +91,8 @@ data class SavedPlaceSearchItemResponse(
             name = view.name,
             address = view.address,
             category = view.category,
-            categoryGroup = view.categoryGroup,
+            categoryGroup = view.categoryDisplay.group,
+            displayCategory = view.categoryDisplay.label,
             thumbnailUrl = view.thumbnailUrl,
             id = view.id,
             latitude = view.latitude,

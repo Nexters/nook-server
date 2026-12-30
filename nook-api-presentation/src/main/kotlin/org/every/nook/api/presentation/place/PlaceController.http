@@ -10,6 +10,7 @@ Content-Type: application/json
 @placeId = 1
 
 ### 지도 영역의 북마크 장소 조회
+# 장소 응답의 categoryGroup은 지도 핀에, displayCategory는 목록·검색·상세 업종 표시에 사용합니다.
 # sharedOwnerProfiles는 선택한 공유 아카이브의 소유자 프로필을 최대 3개 제공합니다.
 # 장소별 tags(최대 4개), accessType(OWNED/SHARED), shareToken이 포함됩니다.
 # SHARED는 GET /api/public/v1/groups/{shareToken}/places/{placeId}로 상세 조회합니다.
